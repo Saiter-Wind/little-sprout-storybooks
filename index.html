@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#FAF6EE" />
+  <title>小芽兒有聲故事書｜幼兒注音繪本館</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <!-- 書架首頁視圖 -->
+  <div id="shelf-view" class="view active" aria-label="故事書架">
+    <header class="shelf-header">
+      <div class="brand-badge" aria-hidden="true">🌱</div>
+      <h1 class="brand-title">
+        <ruby>小<rt>ㄒㄧㄠˇ</rt></ruby><ruby>芽<rt>ㄧㄚˊ</rt></ruby><ruby>兒<rt>ㄦˊ</rt></ruby><ruby>有<rt>ㄧㄡˇ</rt></ruby><ruby>聲<rt>ㄕㄥ</rt></ruby><ruby>故<rt>ㄍㄨˋ</rt></ruby><ruby>事<rt>ㄕˋ</rt></ruby><ruby>書<rt>ㄕㄨ</rt></ruby>
+      </h1>
+      <p class="brand-subtitle">溫柔陪伴小寶貝的柔和有聲注音繪本</p>
+      <div class="reading-summary" id="reading-summary" aria-live="polite"></div>
+    </header>
+
+    <nav class="category-bar" id="category-bar" aria-label="故事分類篩選">
+      <button type="button" class="cat-btn active" data-category="全部">✨ 全部</button>
+      <button type="button" class="cat-btn" data-category="生活好習慣">🪥 生活好習慣</button>
+      <button type="button" class="cat-btn" data-category="情緒與禮貌">💛 情緒與禮貌</button>
+      <button type="button" class="cat-btn" data-category="認知與交通">🚂 認知與交通</button>
+      <button type="button" class="cat-btn" data-category="自然與動物">🌿 自然與動物</button>
+    </nav>
+
+    <main class="book-grid" id="book-grid" aria-live="polite"></main>
+  </div>
+
+  <!-- 閱讀器視圖 -->
+  <div id="reader-view" class="view" aria-label="故事閱讀器" hidden>
+    <header class="reader-toolbar">
+      <button type="button" id="btn-back" class="tool-btn back-btn" aria-label="返回書架">
+        <span class="btn-icon">🏠</span>
+        <span class="btn-label">書架</span>
+      </button>
+
+      <div class="reader-meta">
+        <div id="reader-book-title" class="reader-book-title"></div>
+        <div class="progress-wrap" aria-label="閱讀進度">
+          <div class="progress-track">
+            <div id="progress-fill" class="progress-fill"></div>
+          </div>
+          <span id="page-indicator" class="page-indicator">1 / 1</span>
+        </div>
+      </div>
+
+      <div class="reader-controls">
+        <button type="button" id="btn-autoplay" class="tool-btn toggle-btn active" aria-pressed="true" title="自動朗讀開關">
+          <span class="btn-icon">🗣️</span>
+          <span class="btn-label">自動讀</span>
+        </button>
+        <button type="button" id="btn-rate" class="tool-btn" title="切換語速">
+          <span class="btn-icon">🐢</span>
+          <span class="btn-label" id="rate-label">慢速</span>
+        </button>
+        <button type="button" id="btn-sfx" class="tool-btn toggle-btn active" aria-pressed="true" title="音效開關">
+          <span class="btn-icon">🔔</span>
+          <span class="btn-label">音效</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="reader-main">
+      <!-- 互動插畫舞台 -->
+      <section class="stage-card" id="stage-card" role="button" tabindex="0" aria-label="點擊插畫與主角互動">
+        <div id="illustration-stage" class="illustration-stage"></div>
+        <div id="sparkle-layer" class="sparkle-layer" aria-hidden="true"></div>
+        <div class="stage-hint" aria-hidden="true">點一點主角玩遊戲 ✨</div>
+      </section>
+
+      <!-- 大字注音文字與翻頁控制 -->
+      <section class="text-panel">
+        <button type="button" id="btn-prev" class="nav-btn prev-btn" aria-label="上一頁">
+          <span>◀</span>
+        </button>
+
+        <div class="text-center-col">
+          <div id="story-text" class="story-text" role="button" tabindex="0" aria-label="點擊重新朗讀本頁文字"></div>
+          <div class="text-actions">
+            <button type="button" id="btn-replay" class="replay-btn">
+              <span>再聽一次</span>
+              <span class="replay-icon">🔊</span>
+            </button>
+          </div>
+        </div>
+
+        <button type="button" id="btn-next" class="nav-btn next-btn" aria-label="下一頁">
+          <span>▶</span>
+        </button>
+      </section>
+    </main>
+
+    <!-- 讀完溫馨鼓勵彈層 -->
+    <div id="finish-overlay" class="finish-overlay" hidden aria-modal="true" role="dialog" aria-labelledby="finish-title">
+      <div class="finish-card">
+        <div class="finish-stars" aria-hidden="true">🌟 ⭐ 🌟</div>
+        <h2 id="finish-title" class="finish-title">
+          <ruby>寶<rt>ㄅㄠˇ</rt></ruby><ruby>貝<rt>ㄅㄟˋ</rt></ruby><ruby>好<rt>ㄏㄠˇ</rt></ruby><ruby>棒<rt>ㄅㄤˋ</rt></ruby>！
+        </h2>
+        <p id="finish-desc" class="finish-desc">你已經把這本故事書讀完囉！</p>
+        <div class="finish-actions">
+          <button type="button" id="btn-reread" class="finish-btn secondary">🔄 再讀一次</button>
+          <button type="button" id="btn-finish-shelf" class="finish-btn primary">📚 回書架選下一本</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    window.STORY_BOOKS = window.STORY_BOOKS || [];
+  </script>
+  <script src="js/audio.js"></script>
+  <script src="js/illustrations.js"></script>
+  <script src="js/stories-1.js"></script>
+  <script src="js/stories-2.js"></script>
+  <script src="js/stories-3.js"></script>
+  <script src="js/stories-4.js"></script>
+  <script src="js/stories-5.js"></script>
+  <script src="js/stories-6.js"></script>
+  <script src="js/stories-7.js"></script>
+  <script src="js/stories-8.js"></script>
+  <script src="js/stories-9.js"></script>
+  <script src="js/stories-10.js"></script>
+  <script src="js/stories-11.js"></script>
+  <script src="js/stories-12.js"></script>
+  <script src="js/stories-13.js"></script>
+  <script src="js/stories-14.js"></script>
+  <script src="js/stories-15.js"></script>
+  <script src="js/stories-16.js"></script>
+  <script src="js/stories-17.js"></script>
+  <script src="js/stories-18.js"></script>
+  <script src="js/stories-19.js"></script>
+  <script src="js/stories-20.js"></script>
+  <script src="js/stories-21.js"></script>
+  <script src="js/stories-22.js"></script>
+  <script src="js/stories-23.js"></script>
+  <script src="js/stories-24.js"></script>
+  <script src="js/stories-25.js"></script>
+  <script src="js/stories-26.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
