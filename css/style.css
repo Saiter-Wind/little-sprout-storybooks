@@ -72,7 +72,9 @@ button:focus-visible,
   outline-offset: 3px;
 }
 
-.view[hidden] {
+[hidden],
+.view[hidden],
+.finish-overlay[hidden] {
   display: none !important;
 }
 

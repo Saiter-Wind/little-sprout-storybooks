@@ -113,7 +113,8 @@
         var prog = state.progress[book.id] || { lastPage: 0, finished: false };
         var total = (book.pages && book.pages.length) || 0;
         var coverBg = book.coverColor || CATEGORY_COLORS[book.category] || '#EFE7D9';
-        var titleHtml = book.titleRuby ? renderRubyPairs(book.titleRuby) : escapeHtml(book.title || '');
+        var titlePairs = book.titleZhuyin || book.titleRuby;
+        var titleHtml = titlePairs ? renderRubyPairs(titlePairs) : escapeHtml(book.title || '');
         var heroSvg = global.StoryIllustrations
           ? global.StoryIllustrations.renderCoverHero(book.hero)
           : '';
