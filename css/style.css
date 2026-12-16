@@ -369,7 +369,7 @@ button:focus-visible,
   position: relative;
   width: 100%;
   aspect-ratio: 16 / 9;
-  max-height: 440px;
+  max-height: min(44vh, 380px);
   background: var(--bg-card);
   border: 3px solid var(--border-soft);
   border-radius: var(--radius-xl);

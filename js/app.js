@@ -53,8 +53,21 @@
       .replace(/"/g, '&quot;');
   }
 
+  function extractCharZhuyin(item) {
+    if (Array.isArray(item)) {
+      return { ch: item[0] || '', zhuyin: item[1] || '' };
+    }
+    if (item && typeof item === 'object') {
+      return {
+        ch: item.c || item.char || item.ch || item.text || '',
+        zhuyin: item.z || item.zhuyin || item.ruby || item.bopomofo || ''
+      };
+    }
+    return { ch: String(item || ''), zhuyin: '' };
+  }
+
   /**
-   * 將 [["字","注音"], ...] 渲染為標準 HTML <ruby> 字串
+   * 將 [["字","注音"], ...] 或 [{c:"字",z:"注音"}, ...] 渲染為標準 HTML <ruby> 字串
    */
   function renderRubyPairs(pairs) {
     if (!Array.isArray(pairs)) {
@@ -62,9 +75,9 @@
     }
     return pairs
       .map(function (item) {
-        if (!Array.isArray(item)) return escapeHtml(item || '');
-        var ch = escapeHtml(item[0] || '');
-        var zhuyin = item[1] ? escapeHtml(item[1]) : '';
+        var pair = extractCharZhuyin(item);
+        var ch = escapeHtml(pair.ch);
+        var zhuyin = pair.zhuyin ? escapeHtml(pair.zhuyin) : '';
         if (!zhuyin) {
           return '<span class="punct">' + ch + '</span>';
         }
@@ -82,7 +95,7 @@
     if (Array.isArray(page.text)) {
       return page.text
         .map(function (item) {
-          return Array.isArray(item) ? (item[0] || '') : String(item || '');
+          return extractCharZhuyin(item).ch;
         })
         .join('');
     }
@@ -165,6 +178,9 @@
     els.readerView.hidden = false;
     els.finishOverlay.hidden = true;
     els.readerBookTitle.textContent = book.title || '';
+    if (typeof global.scrollTo === 'function') {
+      global.scrollTo(0, 0);
+    }
 
     renderCurrentPage(true);
   }

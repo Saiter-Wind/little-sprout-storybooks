@@ -129,7 +129,20 @@
       var ctx = getAudioContext();
       if (!ctx) return;
 
-      switch (type) {
+      var raw = String(type || 'gentle').toLowerCase();
+      var normalized = raw;
+      if (['chime', 'bubble', 'sparkle', 'gentle', 'nature', 'vehicle', 'animal', 'celebrate', 'pageTurn'].indexOf(raw) === -1) {
+        if (/bubble|pop|water|splash|sip|rain|wave|滴|答|嘩|噗|咕|啵|水|刷|洗/.test(raw)) normalized = 'bubble';
+        else if (/vehicle|train|bus|car|honk|beep|horn|choo|嘟|叭|車/.test(raw)) normalized = 'vehicle';
+        else if (/animal|bird|meow|woof|bark|quack|ribbit|hoot|moo|owl|chirp|buzz|boing|flap|stomp|呱|咪|跳|蹦|哇|啊嗚/.test(raw)) normalized = 'animal';
+        else if (/nature|wind|rustle|cricket|cicada|沙|呼|飄|風/.test(raw)) normalized = 'nature';
+        else if (/celebrate|tada|cheer|fanfare|clap|drum|happy|giggle|laugh|嘻|咚|拍|啦|棒/.test(raw)) normalized = 'celebrate';
+        else if (/sparkle|jingle|ding|bell|tick|亮|叮|星/.test(raw)) normalized = 'sparkle';
+        else if (/chime|knock|tap|喀|敲/.test(raw)) normalized = 'chime';
+        else normalized = 'gentle';
+      }
+
+      switch (normalized) {
         case 'chime':
           playTone(ctx, { freq: 523.25, duration: 0.35, volume: 0.11, type: 'sine', delay: 0 });
           playTone(ctx, { freq: 659.25, duration: 0.4, volume: 0.1, type: 'sine', delay: 0.12 });
