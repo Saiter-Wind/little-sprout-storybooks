@@ -20,7 +20,8 @@
     currentBook: null,
     currentPageIndex: 0,
     autoPlay: true,
-    speechRate: 0.75, // 0.75 溫柔慢速 / 0.9 正常
+    speechRate: 0.82, // 0.82 溫柔慢速 / 0.96 正常
+    voicePersona: 'auto', // auto | dad | mom | kid
     sfxEnabled: true,
     progress: {} // { [bookId]: { lastPage: number, finished: boolean } }
   };
@@ -251,7 +252,11 @@
     if (!state.currentBook || !global.StoryAudio) return;
     var page = state.currentBook.pages[state.currentPageIndex];
     var text = getPagePlainText(page);
-    global.StoryAudio.speak(text, state.speechRate);
+    global.StoryAudio.speak(text, state.speechRate, {
+      persona: state.voicePersona,
+      mood: page.mood || 'happy',
+      author: state.currentBook.author || ''
+    });
   }
 
   /**
@@ -382,6 +387,26 @@
       }
     });
 
+    // 說書人聲線切換（角色自動 / 溫柔爸爸 / 親切媽媽 / 可愛童聲）
+    var VOICE_MODES = [
+      { id: 'auto', icon: '✨', label: '角色自動' },
+      { id: 'dad', icon: '👨', label: '溫柔爸爸' },
+      { id: 'mom', icon: '👩', label: '親切媽媽' },
+      { id: 'kid', icon: '🧸', label: '可愛童聲' }
+    ];
+    if (els.btnVoice) {
+      els.btnVoice.addEventListener('click', function () {
+        var idx = VOICE_MODES.findIndex(function (m) { return m.id === state.voicePersona; });
+        var next = VOICE_MODES[(idx + 1) % VOICE_MODES.length];
+        state.voicePersona = next.id;
+        if (els.voiceIcon) els.voiceIcon.textContent = next.icon;
+        if (els.voiceLabel) els.voiceLabel.textContent = next.label;
+        if (state.currentBook) {
+          speakCurrentPage();
+        }
+      });
+    }
+
     // 音效開關
     els.btnSfx.addEventListener('click', function () {
       state.sfxEnabled = !state.sfxEnabled;
@@ -471,6 +496,9 @@
     els.btnAutoplay = document.getElementById('btn-autoplay');
     els.btnRate = document.getElementById('btn-rate');
     els.rateLabel = document.getElementById('rate-label');
+    els.btnVoice = document.getElementById('btn-voice');
+    els.voiceIcon = document.getElementById('voice-icon');
+    els.voiceLabel = document.getElementById('voice-label');
     els.btnSfx = document.getElementById('btn-sfx');
 
     els.stageCard = document.getElementById('stage-card');

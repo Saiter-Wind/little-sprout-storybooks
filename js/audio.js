@@ -6,7 +6,9 @@
   'use strict';
 
   var audioCtx = null;
-  var preferredVoice = null;
+  var voicePool = { male: null, female: null, all: [] };
+  var speakSessionId = 0;
+  var phraseTimers = [];
 
   function getAudioContext() {
     if (!audioCtx) {
@@ -21,38 +23,96 @@
     return audioCtx;
   }
 
-  function pickTaiwanVoice() {
-    if (!global.speechSynthesis) return null;
+  function scoreVoice(v) {
+    var name = (v.name || '').toLowerCase();
+    var lang = (v.lang || '').toLowerCase().replace('_', '-');
+    var score = 0;
+    if (lang === 'zh-tw') score += 100;
+    else if (lang.indexOf('tw') !== -1 || name.indexOf('taiwan') !== -1 || name.indexOf('台灣') !== -1) score += 80;
+    else if (lang.indexOf('zh') === 0) score += 30;
+    else return -1;
+
+    // 優先自然神經網路語音（Edge Natural / Chrome Google / Apple 高品質）
+    if (/natural|neural|online/.test(name)) score += 60;
+    if (/hsiaochen|hsiaoyu|yunjhe|meijia|google/.test(name)) score += 40;
+    if (v.localService === false) score += 15;
+    return score;
+  }
+
+  function isMaleVoice(v) {
+    var name = (v.name || '').toLowerCase();
+    return /yunjhe|zhiwei|danny|eddy|reed|rocko|grandpa|male|男|yunxi|yunjian|yunyang|kangkang/.test(name);
+  }
+
+  function refreshVoices() {
+    if (!global.speechSynthesis) return;
     var voices = global.speechSynthesis.getVoices() || [];
-    if (!voices.length) return null;
+    if (!voices.length) return;
 
-    // 優先尋找 zh-TW 台灣國語語音
-    var exactTw = voices.find(function (v) {
-      return v.lang && v.lang.toLowerCase().replace('_', '-') === 'zh-tw';
-    });
-    if (exactTw) return exactTw;
+    var zhVoices = voices
+      .map(function (v) { return { voice: v, score: scoreVoice(v) }; })
+      .filter(function (item) { return item.score >= 0; })
+      .sort(function (a, b) { return b.score - a.score; })
+      .map(function (item) { return item.voice; });
 
-    // 次選包含 zh-TW 或 Taiwan 的語音
-    var twLike = voices.find(function (v) {
-      var lang = (v.lang || '').toLowerCase();
-      var name = (v.name || '').toLowerCase();
-      return lang.indexOf('tw') !== -1 || name.indexOf('taiwan') !== -1 || name.indexOf('台灣') !== -1;
-    });
-    if (twLike) return twLike;
-
-    // 退回任何中文語音
-    var anyZh = voices.find(function (v) {
-      return v.lang && v.lang.toLowerCase().indexOf('zh') === 0;
-    });
-    return anyZh || null;
+    voicePool.all = zhVoices;
+    voicePool.male = zhVoices.find(isMaleVoice) || null;
+    voicePool.female = zhVoices.find(function (v) { return !isMaleVoice(v); }) || zhVoices[0] || null;
   }
 
   if (global.speechSynthesis) {
-    preferredVoice = pickTaiwanVoice();
+    refreshVoices();
     if (typeof global.speechSynthesis.onvoiceschanged !== 'undefined') {
-      global.speechSynthesis.onvoiceschanged = function () {
-        preferredVoice = pickTaiwanVoice();
+      global.speechSynthesis.onvoiceschanged = refreshVoices;
+    }
+  }
+
+  function resolvePersonaProfile(persona, author) {
+    var mode = persona || 'auto';
+    if (mode === 'auto') {
+      var a = String(author || '');
+      if (/爸爸|叔叔|哥哥|爺爺|伯伯|博士|公公/.test(a)) {
+        mode = 'dad';
+      } else if (/妹妹|小草|糖果|泡泡/.test(a)) {
+        mode = 'kid';
+      } else {
+        mode = 'mom';
+      }
+    }
+
+    if (mode === 'dad') {
+      return {
+        voice: voicePool.male || voicePool.female,
+        basePitch: voicePool.male ? 0.96 : 0.78,
+        rateFactor: 0.96
       };
+    }
+    if (mode === 'kid') {
+      return {
+        voice: voicePool.female || voicePool.male,
+        basePitch: 1.24,
+        rateFactor: 1.05
+      };
+    }
+    // mom (default)
+    return {
+      voice: voicePool.female || voicePool.male,
+      basePitch: 1.06,
+      rateFactor: 1.0
+    };
+  }
+
+  function splitIntoPhrases(text) {
+    var raw = String(text || '').trim();
+    if (!raw) return [];
+    // 依中文標點切分成自然短句，保留標點以便判斷語氣
+    var matches = raw.match(/[^，、。！？；…～]+[，、。！？；…～]*/g);
+    return matches ? matches.map(function (s) { return s.trim(); }).filter(Boolean) : [raw];
+  }
+
+  function clearPhraseTimers() {
+    while (phraseTimers.length) {
+      global.clearTimeout(phraseTimers.pop());
     }
   }
 
@@ -85,37 +145,88 @@
 
   var StoryAudio = {
     /**
-     * 朗讀文字
+     * 生動朗讀文字（支援多聲線、標點自然斷句與情緒起伏）
      * @param {string} text - 要朗讀的純文字
-     * @param {number} [rate=0.78] - 語速（預設 0.78 溫柔慢速）
+     * @param {number} [rate=0.82] - 基準語速
+     * @param {object} [opts] - { persona: 'auto'|'dad'|'mom'|'kid', mood: string, author: string }
      */
-    speak: function (text, rate) {
+    speak: function (text, rate, opts) {
       if (!global.speechSynthesis || !text) return;
       this.stop();
 
-      var cleanText = String(text).trim();
-      if (!cleanText) return;
-
-      var utter = new global.SpeechSynthesisUtterance(cleanText);
-      utter.lang = 'zh-TW';
-      utter.rate = typeof rate === 'number' ? rate : 0.78;
-      utter.pitch = 1.08;
-      utter.volume = 1.0;
-
-      if (!preferredVoice) {
-        preferredVoice = pickTaiwanVoice();
-      }
-      if (preferredVoice) {
-        utter.voice = preferredVoice;
+      if (!voicePool.all.length) {
+        refreshVoices();
       }
 
-      global.speechSynthesis.speak(utter);
+      var phrases = splitIntoPhrases(text);
+      if (!phrases.length) return;
+
+      var session = ++speakSessionId;
+      var options = opts || {};
+      var profile = resolvePersonaProfile(options.persona, options.author);
+      var baseRate = typeof rate === 'number' ? rate : 0.82;
+      var mood = options.mood || 'happy';
+
+      // 依頁面情緒微調語速與音調
+      var moodRate = 1.0;
+      var moodPitch = 0;
+      if (mood === 'sleepy' || mood === 'calm') {
+        moodRate = 0.9;
+        moodPitch = -0.05;
+      } else if (mood === 'surprised' || mood === 'curious') {
+        moodRate = 1.04;
+        moodPitch = 0.06;
+      } else if (mood === 'proud' || mood === 'happy') {
+        moodRate = 1.02;
+        moodPitch = 0.03;
+      }
+
+      var speakPhraseAt = function (index) {
+        if (session !== speakSessionId || index >= phrases.length) return;
+        var phrase = phrases[index];
+        var utter = new global.SpeechSynthesisUtterance(phrase);
+        utter.lang = 'zh-TW';
+
+        var pitch = profile.basePitch + moodPitch;
+        var finalRate = baseRate * profile.rateFactor * moodRate;
+
+        // 依標點與擬聲詞動態賦予生動語氣起伏
+        if (/[！!]/.test(phrase) || /哇|耶|咚咚|滴答|咕嚕|噗通|叮咚|哈哈|嘻嘻|蹦蹦/.test(phrase)) {
+          pitch += 0.08;
+          finalRate += 0.04;
+        } else if (/[？?]/.test(phrase)) {
+          pitch += 0.1;
+        }
+
+        utter.pitch = Math.max(0.65, Math.min(1.5, pitch));
+        utter.rate = Math.max(0.65, Math.min(1.25, finalRate));
+        utter.volume = 1.0;
+
+        if (profile.voice) {
+          utter.voice = profile.voice;
+        }
+
+        utter.onend = function () {
+          if (session !== speakSessionId) return;
+          var pauseMs = /[。！？…]/.test(phrase) ? 240 : 140;
+          var t = global.setTimeout(function () {
+            speakPhraseAt(index + 1);
+          }, pauseMs);
+          phraseTimers.push(t);
+        };
+
+        global.speechSynthesis.speak(utter);
+      };
+
+      speakPhraseAt(0);
     },
 
     /**
      * 停止目前朗讀
      */
     stop: function () {
+      speakSessionId++;
+      clearPhraseTimers();
       if (global.speechSynthesis) {
         global.speechSynthesis.cancel();
       }
