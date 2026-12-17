@@ -393,71 +393,138 @@
   }
 
   /**
-   * 依據 mood 繪製溫柔表情（眼睛與嘴巴）
+   * 依據 mood 與 faceStyle 繪製 5 種截然不同的繪本五官風格
+   * faceStyle: 'sparkle' | 'cat' | 'puppy' | 'wise' | 'cozy'（預設 'cozy'，相容舊呼叫）
    */
-  function renderFace(mood, cx, cy, idPrefix) {
+  function renderFace(mood, cx, cy, idPrefix, faceStyle) {
+    var style = faceStyle || 'cozy';
     var eyes = '';
     var mouth = '';
+    var blush = '';
+    var extra = '';
 
-    switch (mood) {
-      case 'sleepy':
-        eyes =
-          '<path d="M' + (cx - 26) + ' ' + cy + ' Q' + (cx - 18) + ' ' + (cy + 7) + ' ' + (cx - 10) + ' ' + cy + '" fill="none" stroke="' + INK + '" stroke-width="3.2" stroke-linecap="round" />' +
-          '<path d="M' + (cx + 10) + ' ' + cy + ' Q' + (cx + 18) + ' ' + (cy + 7) + ' ' + (cx + 26) + ' ' + cy + '" fill="none" stroke="' + INK + '" stroke-width="3.2" stroke-linecap="round" />';
-        mouth = '<path d="M' + (cx - 6) + ' ' + (cy + 16) + ' Q' + cx + ' ' + (cy + 20) + ' ' + (cx + 6) + ' ' + (cy + 16) + '" fill="none" stroke="' + INK + '" stroke-width="2.8" stroke-linecap="round" />';
-        break;
-
-      case 'surprised':
-        eyes =
-          '<circle cx="' + (cx - 18) + '" cy="' + cy + '" r="6.5" fill="' + INK + '" />' +
-          '<circle cx="' + (cx - 16) + '" cy="' + (cy - 2) + '" r="2.2" fill="#FFFDF8" />' +
-          '<circle cx="' + (cx + 18) + '" cy="' + cy + '" r="6.5" fill="' + INK + '" />' +
-          '<circle cx="' + (cx + 20) + '" cy="' + (cy - 2) + '" r="2.2" fill="#FFFDF8" />';
-        mouth = '<ellipse cx="' + cx + '" cy="' + (cy + 18) + '" rx="6" ry="8" fill="#D99B8C" stroke="' + INK + '" stroke-width="2.4" />';
-        break;
-
-      case 'curious':
-        eyes =
-          '<circle cx="' + (cx - 18) + '" cy="' + cy + '" r="5.8" fill="' + INK + '" />' +
-          '<circle cx="' + (cx - 16) + '" cy="' + (cy - 2) + '" r="2" fill="#FFFDF8" />' +
-          '<circle cx="' + (cx + 18) + '" cy="' + (cy - 1) + '" r="6.4" fill="' + INK + '" />' +
-          '<circle cx="' + (cx + 20) + '" cy="' + (cy - 3) + '" r="2.2" fill="#FFFDF8" />';
-        mouth = '<path d="M' + (cx - 7) + ' ' + (cy + 16) + ' Q' + cx + ' ' + (cy + 13) + ' ' + (cx + 7) + ' ' + (cy + 17) + '" fill="none" stroke="' + INK + '" stroke-width="2.8" stroke-linecap="round" />';
-        break;
-
-      case 'proud':
-        eyes =
-          '<path d="M' + (cx - 25) + ' ' + (cy + 2) + ' Q' + (cx - 18) + ' ' + (cy - 7) + ' ' + (cx - 11) + ' ' + (cy + 2) + '" fill="none" stroke="' + INK + '" stroke-width="3.2" stroke-linecap="round" />' +
-          '<path d="M' + (cx + 11) + ' ' + (cy + 2) + ' Q' + (cx + 18) + ' ' + (cy - 7) + ' ' + (cx + 25) + ' ' + (cy + 2) + '" fill="none" stroke="' + INK + '" stroke-width="3.2" stroke-linecap="round" />';
-        mouth = '<path d="M' + (cx - 12) + ' ' + (cy + 14) + ' Q' + cx + ' ' + (cy + 26) + ' ' + (cx + 12) + ' ' + (cy + 14) + '" fill="none" stroke="' + INK + '" stroke-width="3" stroke-linecap="round" />';
-        break;
-
-      case 'calm':
-        eyes =
-          '<circle cx="' + (cx - 18) + '" cy="' + cy + '" r="5" fill="' + INK + '" />' +
-          '<circle cx="' + (cx - 16.5) + '" cy="' + (cy - 1.5) + '" r="1.8" fill="#FFFDF8" />' +
-          '<circle cx="' + (cx + 18) + '" cy="' + cy + '" r="5" fill="' + INK + '" />' +
-          '<circle cx="' + (cx + 19.5) + '" cy="' + (cy - 1.5) + '" r="1.8" fill="#FFFDF8" />';
-        mouth = '<path d="M' + (cx - 8) + ' ' + (cy + 16) + ' Q' + cx + ' ' + (cy + 21) + ' ' + (cx + 8) + ' ' + (cy + 16) + '" fill="none" stroke="' + INK + '" stroke-width="2.8" stroke-linecap="round" />';
-        break;
-
-      case 'happy':
-      default:
-        eyes =
-          '<circle cx="' + (cx - 18) + '" cy="' + cy + '" r="5.5" fill="' + INK + '" />' +
-          '<circle cx="' + (cx - 16) + '" cy="' + (cy - 2) + '" r="2" fill="#FFFDF8" />' +
-          '<circle cx="' + (cx + 18) + '" cy="' + cy + '" r="5.5" fill="' + INK + '" />' +
-          '<circle cx="' + (cx + 20) + '" cy="' + (cy - 2) + '" r="2" fill="#FFFDF8" />';
-        mouth = '<path d="M' + (cx - 10) + ' ' + (cy + 14) + ' Q' + cx + ' ' + (cy + 24) + ' ' + (cx + 10) + ' ' + (cy + 14) + '" fill="none" stroke="' + INK + '" stroke-width="3" stroke-linecap="round" />';
-        break;
+    // 1. 腮紅風格
+    if (style === 'cat') {
+      blush =
+        '<ellipse cx="' + (cx - 32) + '" cy="' + (cy + 11) + '" rx="13" ry="5" fill="url(#' + idPrefix + '-blush)" />' +
+        '<ellipse cx="' + (cx + 32) + '" cy="' + (cy + 11) + '" rx="13" ry="5" fill="url(#' + idPrefix + '-blush)" />';
+    } else if (style === 'sparkle') {
+      blush =
+        '<ellipse cx="' + (cx - 30) + '" cy="' + (cy + 11) + '" rx="13" ry="8.5" fill="url(#' + idPrefix + '-blush)" />' +
+        '<ellipse cx="' + (cx + 30) + '" cy="' + (cy + 11) + '" rx="13" ry="8.5" fill="url(#' + idPrefix + '-blush)" />';
+    } else if (style === 'wise') {
+      blush =
+        '<ellipse cx="' + (cx - 31) + '" cy="' + (cy + 12) + '" rx="10" ry="6.5" fill="url(#' + idPrefix + '-blush)" opacity="0.85" />' +
+        '<ellipse cx="' + (cx + 31) + '" cy="' + (cy + 12) + '" rx="10" ry="6.5" fill="url(#' + idPrefix + '-blush)" opacity="0.85" />';
+    } else {
+      blush =
+        '<ellipse cx="' + (cx - 30) + '" cy="' + (cy + 10) + '" rx="12" ry="8" fill="url(#' + idPrefix + '-blush)" />' +
+        '<ellipse cx="' + (cx + 30) + '" cy="' + (cy + 10) + '" rx="12" ry="8" fill="url(#' + idPrefix + '-blush)" />';
     }
 
-    return (
-      '<ellipse cx="' + (cx - 30) + '" cy="' + (cy + 10) + '" rx="12" ry="8" fill="url(#' + idPrefix + '-blush)" />' +
-      '<ellipse cx="' + (cx + 30) + '" cy="' + (cy + 10) + '" rx="12" ry="8" fill="url(#' + idPrefix + '-blush)" />' +
-      eyes +
-      mouth
-    );
+    // 2. 眼睛風格（依 mood 與 faceStyle）
+    if (mood === 'sleepy') {
+      eyes =
+        '<path d="M' + (cx - 26) + ' ' + cy + ' Q' + (cx - 18) + ' ' + (cy + 7) + ' ' + (cx - 10) + ' ' + cy + '" fill="none" stroke="' + INK + '" stroke-width="3.2" stroke-linecap="round" />' +
+        '<path d="M' + (cx + 10) + ' ' + cy + ' Q' + (cx + 18) + ' ' + (cy + 7) + ' ' + (cx + 26) + ' ' + cy + '" fill="none" stroke="' + INK + '" stroke-width="3.2" stroke-linecap="round" />';
+    } else if (mood === 'proud') {
+      eyes =
+        '<path d="M' + (cx - 25) + ' ' + (cy + 2) + ' Q' + (cx - 18) + ' ' + (cy - 7) + ' ' + (cx - 11) + ' ' + (cy + 2) + '" fill="none" stroke="' + INK + '" stroke-width="3.2" stroke-linecap="round" />' +
+        '<path d="M' + (cx + 11) + ' ' + (cy + 2) + ' Q' + (cx + 18) + ' ' + (cy - 7) + ' ' + (cx + 25) + ' ' + (cy + 2) + '" fill="none" stroke="' + INK + '" stroke-width="3.2" stroke-linecap="round" />';
+    } else {
+      var rBase = mood === 'surprised' ? 7.2 : (mood === 'curious' ? 6.2 : 6.0);
+      if (style === 'sparkle') {
+        var rs = rBase + 1.4;
+        eyes =
+          '<circle cx="' + (cx - 18) + '" cy="' + cy + '" r="' + rs + '" fill="' + INK + '" />' +
+          '<circle cx="' + (cx - 15.6) + '" cy="' + (cy - 2.4) + '" r="2.7" fill="#FFFDF8" />' +
+          '<circle cx="' + (cx - 20.4) + '" cy="' + (cy + 2.4) + '" r="1.3" fill="#FFFDF8" />' +
+          '<circle cx="' + (cx + 18) + '" cy="' + cy + '" r="' + rs + '" fill="' + INK + '" />' +
+          '<circle cx="' + (cx + 20.4) + '" cy="' + (cy - 2.4) + '" r="2.7" fill="#FFFDF8" />' +
+          '<circle cx="' + (cx + 15.6) + '" cy="' + (cy + 2.4) + '" r="1.3" fill="#FFFDF8" />';
+      } else if (style === 'cat') {
+        var rc = rBase + 0.8;
+        eyes =
+          '<circle cx="' + (cx - 18) + '" cy="' + cy + '" r="' + rc + '" fill="' + INK + '" />' +
+          '<circle cx="' + (cx - 15.8) + '" cy="' + (cy - 2.2) + '" r="2.4" fill="#FFFDF8" />' +
+          '<circle cx="' + (cx + 18) + '" cy="' + cy + '" r="' + rc + '" fill="' + INK + '" />' +
+          '<circle cx="' + (cx + 20.2) + '" cy="' + (cy - 2.2) + '" r="2.4" fill="#FFFDF8" />';
+      } else if (style === 'puppy') {
+        var rp = rBase + 0.6;
+        eyes =
+          '<circle cx="' + (cx - 18) + '" cy="' + cy + '" r="' + rp + '" fill="' + INK + '" />' +
+          '<circle cx="' + (cx - 15.8) + '" cy="' + (cy - 2.2) + '" r="2.4" fill="#FFFDF8" />' +
+          '<circle cx="' + (cx + 18) + '" cy="' + cy + '" r="' + rp + '" fill="' + INK + '" />' +
+          '<circle cx="' + (cx + 20.2) + '" cy="' + (cy - 2.2) + '" r="2.4" fill="#FFFDF8" />';
+      } else if (style === 'wise') {
+        var rw = rBase;
+        eyes =
+          '<circle cx="' + (cx - 18) + '" cy="' + cy + '" r="' + rw + '" fill="' + INK + '" />' +
+          '<circle cx="' + (cx - 16) + '" cy="' + (cy - 2) + '" r="2.1" fill="#FFFDF8" />' +
+          '<circle cx="' + (cx + 18) + '" cy="' + cy + '" r="' + rw + '" fill="' + INK + '" />' +
+          '<circle cx="' + (cx + 20) + '" cy="' + (cy - 2) + '" r="2.1" fill="#FFFDF8" />' +
+          // 細緻圓框眼鏡感＋優雅微彎長睫毛
+          '<circle cx="' + (cx - 18) + '" cy="' + cy + '" r="11.5" fill="none" stroke="' + INK_SOFT + '" stroke-width="1.8" opacity="0.85" />' +
+          '<circle cx="' + (cx + 18) + '" cy="' + cy + '" r="11.5" fill="none" stroke="' + INK_SOFT + '" stroke-width="1.8" opacity="0.85" />' +
+          '<line x1="' + (cx - 6.5) + '" y1="' + cy + '" x2="' + (cx + 6.5) + '" y2="' + cy + '" stroke="' + INK_SOFT + '" stroke-width="1.8" opacity="0.85" />';
+      } else {
+        // cozy：溫潤小豆眼
+        var rCozy = mood === 'surprised' ? 6.0 : (mood === 'calm' ? 4.6 : 5.0);
+        eyes =
+          '<circle cx="' + (cx - 18) + '" cy="' + cy + '" r="' + rCozy + '" fill="' + INK + '" />' +
+          '<circle cx="' + (cx - 16.5) + '" cy="' + (cy - 1.6) + '" r="1.7" fill="#FFFDF8" />' +
+          '<circle cx="' + (cx + 18) + '" cy="' + cy + '" r="' + rCozy + '" fill="' + INK + '" />' +
+          '<circle cx="' + (cx + 19.5) + '" cy="' + (cy - 1.6) + '" r="1.7" fill="#FFFDF8" />';
+      }
+    }
+
+    // 3. 嘴型風格（surprised 小 O 嘴、happy 張口笑／特色笑嘴）
+    if (mood === 'surprised') {
+      mouth = '<ellipse cx="' + cx + '" cy="' + (cy + 18) + '" rx="6.5" ry="8.5" fill="#E39D91" stroke="' + INK + '" stroke-width="2.5" />';
+    } else if (mood === 'sleepy') {
+      mouth = '<path d="M' + (cx - 6) + ' ' + (cy + 16) + ' Q' + cx + ' ' + (cy + 20) + ' ' + (cx + 6) + ' ' + (cy + 16) + '" fill="none" stroke="' + INK + '" stroke-width="2.6" stroke-linecap="round" />';
+    } else if (mood === 'curious') {
+      mouth = '<path d="M' + (cx - 7) + ' ' + (cy + 16) + ' Q' + cx + ' ' + (cy + 12) + ' ' + (cx + 7) + ' ' + (cy + 17) + '" fill="none" stroke="' + INK + '" stroke-width="2.7" stroke-linecap="round" />';
+    } else if (mood === 'calm') {
+      if (style === 'cat') {
+        mouth =
+          '<path d="M' + (cx - 10) + ' ' + (cy + 15) + ' Q' + (cx - 5) + ' ' + (cy + 21) + ' ' + cx + ' ' + (cy + 16) +
+          ' Q' + (cx + 5) + ' ' + (cy + 21) + ' ' + (cx + 10) + ' ' + (cy + 15) + '" fill="none" stroke="' + INK + '" stroke-width="2.6" stroke-linecap="round" />';
+      } else {
+        mouth = '<path d="M' + (cx - 8) + ' ' + (cy + 16) + ' Q' + cx + ' ' + (cy + 21) + ' ' + (cx + 8) + ' ' + (cy + 16) + '" fill="none" stroke="' + INK + '" stroke-width="2.8" stroke-linecap="round" />';
+      }
+    } else {
+      // happy / proud / default
+      if (style === 'cat') {
+        mouth =
+          '<path d="M' + (cx - 11) + ' ' + (cy + 15) + ' Q' + (cx - 5.5) + ' ' + (cy + 23) + ' ' + cx + ' ' + (cy + 16) +
+          ' Q' + (cx + 5.5) + ' ' + (cy + 23) + ' ' + (cx + 11) + ' ' + (cy + 15) + '" fill="none" stroke="' + INK + '" stroke-width="2.8" stroke-linecap="round" />';
+        if (mood === 'happy') {
+          extra = '<path d="M' + (cx - 3.5) + ' ' + (cy + 19) + ' Q' + cx + ' ' + (cy + 25) + ' ' + (cx + 3.5) + ' ' + (cy + 19) + ' Z" fill="#E8A298" />';
+        }
+      } else if (style === 'puppy') {
+        mouth =
+          '<path d="M' + (cx - 11) + ' ' + (cy + 14) + ' Q' + cx + ' ' + (cy + 24) + ' ' + (cx + 11) + ' ' + (cy + 14) + '" fill="none" stroke="' + INK + '" stroke-width="2.9" stroke-linecap="round" />' +
+          // 可愛微吐粉紅小舌頭
+          '<path d="M' + (cx - 4.5) + ' ' + (cy + 19) + ' Q' + cx + ' ' + (cy + 29) + ' ' + (cx + 4.5) + ' ' + (cy + 19) + ' Z" fill="#ECA29B" stroke="' + INK + '" stroke-width="1.8" />';
+      } else if (style === 'sparkle' && mood === 'happy') {
+        // 開心張口笑
+        mouth =
+          '<path d="M' + (cx - 11) + ' ' + (cy + 14) + ' Q' + cx + ' ' + (cy + 28) + ' ' + (cx + 11) + ' ' + (cy + 14) + ' Z" fill="#E8A298" stroke="' + INK + '" stroke-width="2.6" stroke-linejoin="round" />';
+      } else if (style === 'wise') {
+        mouth = '<path d="M' + (cx - 9) + ' ' + (cy + 15) + ' Q' + cx + ' ' + (cy + 22) + ' ' + (cx + 9) + ' ' + (cy + 15) + '" fill="none" stroke="' + INK + '" stroke-width="2.7" stroke-linecap="round" />';
+      } else {
+        // cozy 暖笑
+        if (mood === 'happy') {
+          mouth =
+            '<path d="M' + (cx - 10) + ' ' + (cy + 15) + ' Q' + cx + ' ' + (cy + 26) + ' ' + (cx + 10) + ' ' + (cy + 15) + ' Z" fill="#E6A497" stroke="' + INK + '" stroke-width="2.5" stroke-linejoin="round" />';
+        } else {
+          mouth = '<path d="M' + (cx - 11) + ' ' + (cy + 14) + ' Q' + cx + ' ' + (cy + 25) + ' ' + (cx + 11) + ' ' + (cy + 14) + '" fill="none" stroke="' + INK + '" stroke-width="3" stroke-linecap="round" />';
+        }
+      }
+    }
+
+    return blush + eyes + mouth + extra;
   }
 
   /**
@@ -936,24 +1003,59 @@
     var pose = detectHeroPose(text, pageIndex, mood, bookNumber, isCover);
     var poseMeta = getPoseTransform(pose);
 
+    var variant = ((Math.floor(Number(bookNumber) || 1) % 3) + 3) % 3;
     var s = 'stroke="' + INK + '" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"';
     var f = 'filter="url(#' + idPrefix + '-wc-brush)"';
     var bodyMarkup = '';
 
     switch (heroId) {
       case 'bunny':
-        bodyMarkup =
-          '<g ' + f + '>' +
-          '<ellipse cx="372" cy="146" rx="16" ry="52" fill="#F4EDE4" ' + s + ' />' +
-          '<ellipse cx="372" cy="150" rx="8" ry="34" fill="#EBC7C0" />' +
-          '<ellipse cx="428" cy="146" rx="16" ry="52" fill="#F4EDE4" ' + s + ' />' +
-          '<ellipse cx="428" cy="150" rx="8" ry="34" fill="#EBC7C0" />' +
-          '<ellipse cx="400" cy="312" rx="54" ry="52" fill="#F4EDE4" ' + s + ' />' +
-          '<ellipse cx="400" cy="318" rx="30" ry="30" fill="#FFFDF9" />' +
-          '<circle cx="400" cy="232" r="56" fill="#F4EDE4" ' + s + ' />' +
-          '</g>' +
-          renderFace(mood, 400, 230, idPrefix) +
-          '<ellipse cx="400" cy="238" rx="5" ry="3.5" fill="#D99B8C" />';
+        if (variant === 1) {
+          // 變體 1：軟萌垂耳奶茶兔（兩隻長耳朵溫柔垂在臉頰兩側）
+          bodyMarkup =
+            '<g ' + f + '>' +
+            '<ellipse cx="400" cy="312" rx="54" ry="52" fill="#E8D7C5" ' + s + ' />' +
+            '<ellipse cx="400" cy="318" rx="30" ry="30" fill="#FAF4EC" />' +
+            '<circle cx="400" cy="232" r="56" fill="#E8D7C5" ' + s + ' />' +
+            '<ellipse cx="338" cy="248" rx="18" ry="48" transform="rotate(14 338 248)" fill="#DFC9B4" ' + s + ' />' +
+            '<ellipse cx="338" cy="252" rx="9" ry="30" transform="rotate(14 338 252)" fill="#EBC7C0" />' +
+            '<ellipse cx="462" cy="248" rx="18" ry="48" transform="rotate(-14 462 248)" fill="#DFC9B4" ' + s + ' />' +
+            '<ellipse cx="462" cy="252" rx="9" ry="30" transform="rotate(-14 462 252)" fill="#EBC7C0" />' +
+            '</g>' +
+            renderFace(mood, 400, 230, idPrefix, 'sparkle') +
+            '<ellipse cx="400" cy="238" rx="5" ry="3.5" fill="#D99B8C" />';
+        } else if (variant === 2) {
+          // 變體 2：蜜桃粉長耳兔（柔和蜜桃粉毛色＋頭頂蓬鬆小毛球）
+          bodyMarkup =
+            '<g ' + f + '>' +
+            '<ellipse cx="372" cy="144" rx="16" ry="54" fill="#F3DDD6" ' + s + ' />' +
+            '<ellipse cx="372" cy="148" rx="8" ry="34" fill="#E7B7B0" />' +
+            '<ellipse cx="428" cy="144" rx="16" ry="54" fill="#F3DDD6" ' + s + ' />' +
+            '<ellipse cx="428" cy="148" rx="8" ry="34" fill="#E7B7B0" />' +
+            '<ellipse cx="400" cy="312" rx="54" ry="52" fill="#F3DDD6" ' + s + ' />' +
+            '<ellipse cx="400" cy="318" rx="30" ry="30" fill="#FFF8F5" />' +
+            '<circle cx="400" cy="232" r="56" fill="#F3DDD6" ' + s + ' />' +
+            // 頭頂蓬鬆小毛球
+            '<circle cx="394" cy="176" r="11" fill="#FFF8F5" ' + s + ' />' +
+            '<circle cx="406" cy="178" r="9" fill="#FFF8F5" ' + s + ' />' +
+            '</g>' +
+            renderFace(mood, 400, 230, idPrefix, 'sparkle') +
+            '<ellipse cx="400" cy="238" rx="5" ry="3.5" fill="#D99B8C" />';
+        } else {
+          // 變體 0：俏皮折耳白兔（左耳直立、右耳彎折下來＋粉紅腮紅）
+          bodyMarkup =
+            '<g ' + f + '>' +
+            '<ellipse cx="372" cy="146" rx="16" ry="52" fill="#F6F0E8" ' + s + ' />' +
+            '<ellipse cx="372" cy="150" rx="8" ry="34" fill="#EBC7C0" />' +
+            '<path d="M418 186 Q442 134 468 178 Q480 202 458 212 Q442 204 434 186 Z" fill="#F6F0E8" ' + s + ' />' +
+            '<path d="M428 182 Q444 152 458 180 Q462 194 452 198 Z" fill="#EBC7C0" />' +
+            '<ellipse cx="400" cy="312" rx="54" ry="52" fill="#F6F0E8" ' + s + ' />' +
+            '<ellipse cx="400" cy="318" rx="30" ry="30" fill="#FFFDF9" />' +
+            '<circle cx="400" cy="232" r="56" fill="#F6F0E8" ' + s + ' />' +
+            '</g>' +
+            renderFace(mood, 400, 230, idPrefix, 'sparkle') +
+            '<ellipse cx="400" cy="238" rx="5" ry="3.5" fill="#D99B8C" />';
+        }
         break;
 
       case 'duck':
@@ -965,73 +1067,170 @@
           '<circle cx="400" cy="224" r="52" fill="#F3DF99" ' + s + ' />' +
           '<ellipse cx="400" cy="242" rx="18" ry="10" fill="#E5A572" ' + s + ' />' +
           '</g>' +
-          renderFace(mood, 400, 218, idPrefix);
+          renderFace(mood, 400, 218, idPrefix, 'sparkle');
         break;
 
       case 'cat':
-        bodyMarkup =
-          '<g ' + f + '>' +
-          '<polygon points="350,210 364,162 392,192" fill="#E6C5A8" ' + s + ' />' +
-          '<polygon points="450,210 436,162 408,192" fill="#E6C5A8" ' + s + ' />' +
-          '<ellipse cx="400" cy="314" rx="52" ry="50" fill="#E6C5A8" ' + s + ' />' +
-          '<circle cx="400" cy="230" r="54" fill="#E6C5A8" ' + s + ' />' +
-          '<path d="M446 335 Q488 320 478 278" fill="none" stroke="#D2AA89" stroke-width="10" stroke-linecap="round" />' +
-          '</g>' +
-          renderFace(mood, 400, 228, idPrefix) +
-          '<g stroke="' + INK_SOFT + '" stroke-width="2" stroke-linecap="round">' +
-          '<line x1="340" y1="234" x2="362" y2="237" /><line x1="340" y1="244" x2="362" y2="244" />' +
-          '<line x1="460" y1="234" x2="438" y2="237" /><line x1="460" y1="244" x2="438" y2="244" />' +
-          '</g>';
+        if (variant === 1) {
+          // 變體 1：三花小花貓（白底＋臉側柔和暖橘＋淺灰雙色花斑）
+          bodyMarkup =
+            '<g ' + f + '>' +
+            '<polygon points="350,210 364,162 392,192" fill="#E4B288" ' + s + ' />' +
+            '<polygon points="450,210 436,162 408,192" fill="#B2ABA5" ' + s + ' />' +
+            '<ellipse cx="400" cy="314" rx="52" ry="50" fill="#FAF5EE" ' + s + ' />' +
+            '<circle cx="400" cy="230" r="54" fill="#FAF5EE" ' + s + ' />' +
+            '<path d="M352 206 Q380 198 386 226 Q364 236 348 224 Z" fill="#E4B288" opacity="0.9" />' +
+            '<path d="M448 206 Q424 200 420 228 Q438 238 452 224 Z" fill="#B2ABA5" opacity="0.85" />' +
+            '<path d="M446 335 Q488 320 478 278" fill="none" stroke="#E4B288" stroke-width="10" stroke-linecap="round" />' +
+            '</g>' +
+            renderFace(mood, 400, 228, idPrefix, 'cat') +
+            '<g stroke="' + INK_SOFT + '" stroke-width="2" stroke-linecap="round">' +
+            '<line x1="340" y1="234" x2="362" y2="237" /><line x1="340" y1="244" x2="362" y2="244" />' +
+            '<line x1="460" y1="234" x2="438" y2="237" /><line x1="460" y1="244" x2="438" y2="244" />' +
+            '</g>';
+        } else if (variant === 2) {
+          // 變體 2：奶油賓士貓（柔和灰藍額頭花紋＋白臉頰）
+          bodyMarkup =
+            '<g ' + f + '>' +
+            '<polygon points="350,210 364,162 392,192" fill="#94A2AD" ' + s + ' />' +
+            '<polygon points="450,210 436,162 408,192" fill="#94A2AD" ' + s + ' />' +
+            '<ellipse cx="400" cy="314" rx="52" ry="50" fill="#94A2AD" ' + s + ' />' +
+            '<ellipse cx="400" cy="320" rx="28" ry="30" fill="#FAF6F0" />' +
+            '<circle cx="400" cy="230" r="54" fill="#FAF6F0" ' + s + ' />' +
+            '<path d="M348 220 Q368 176 400 176 Q432 176 452 220 Q426 206 400 220 Q374 206 348 220 Z" fill="#94A2AD" />' +
+            '<path d="M446 335 Q488 320 478 278" fill="none" stroke="#94A2AD" stroke-width="10" stroke-linecap="round" />' +
+            '</g>' +
+            renderFace(mood, 400, 230, idPrefix, 'cat') +
+            '<g stroke="' + INK_SOFT + '" stroke-width="2" stroke-linecap="round">' +
+            '<line x1="340" y1="236" x2="362" y2="239" /><line x1="340" y1="246" x2="362" y2="246" />' +
+            '<line x1="460" y1="236" x2="438" y2="239" /><line x1="460" y1="246" x2="438" y2="246" />' +
+            '</g>';
+        } else {
+          // 變體 0：暖橘虎斑貓（額頭三道虎斑紋＋ω 貓嘴）
+          bodyMarkup =
+            '<g ' + f + '>' +
+            '<polygon points="350,210 364,162 392,192" fill="#E6BE98" ' + s + ' />' +
+            '<polygon points="450,210 436,162 408,192" fill="#E6BE98" ' + s + ' />' +
+            '<ellipse cx="400" cy="314" rx="52" ry="50" fill="#E6BE98" ' + s + ' />' +
+            '<circle cx="400" cy="230" r="54" fill="#E6BE98" ' + s + ' />' +
+            // 額頭三道虎斑紋
+            '<path d="M388 184 L388 198 M400 181 L400 200 M412 184 L412 198" stroke="#B88762" stroke-width="4" stroke-linecap="round" />' +
+            '<path d="M446 335 Q488 320 478 278" fill="none" stroke="#D2AA89" stroke-width="10" stroke-linecap="round" />' +
+            '</g>' +
+            renderFace(mood, 400, 228, idPrefix, 'cat') +
+            '<g stroke="' + INK_SOFT + '" stroke-width="2" stroke-linecap="round">' +
+            '<line x1="340" y1="234" x2="362" y2="237" /><line x1="340" y1="244" x2="362" y2="244" />' +
+            '<line x1="460" y1="234" x2="438" y2="237" /><line x1="460" y1="244" x2="438" y2="244" />' +
+            '</g>';
+        }
         break;
 
       case 'puppy':
-        bodyMarkup =
-          '<g ' + f + '>' +
-          '<ellipse cx="342" cy="238" rx="18" ry="38" fill="#B99679" ' + s + ' />' +
-          '<ellipse cx="458" cy="238" rx="18" ry="38" fill="#B99679" ' + s + ' />' +
-          '<ellipse cx="400" cy="314" rx="54" ry="50" fill="#DFC3A5" ' + s + ' />' +
-          '<circle cx="400" cy="228" r="55" fill="#DFC3A5" ' + s + ' />' +
-          '<ellipse cx="400" cy="242" rx="18" ry="13" fill="#F8EFE4" />' +
-          '<ellipse cx="400" cy="236" rx="7" ry="5" fill="' + INK + '" />' +
-          '</g>' +
-          renderFace(mood, 400, 222, idPrefix);
+        if (variant === 1) {
+          // 變體 1：蓬鬆柴犬（立起小三角耳＋白色雙頰微笑臉）
+          bodyMarkup =
+            '<g ' + f + '>' +
+            '<polygon points="352,208 366,162 394,192" fill="#D9A878" ' + s + ' />' +
+            '<polygon points="448,208 434,162 406,192" fill="#D9A878" ' + s + ' />' +
+            '<ellipse cx="400" cy="314" rx="54" ry="50" fill="#D9A878" ' + s + ' />' +
+            '<ellipse cx="400" cy="320" rx="30" ry="30" fill="#FAF4EA" />' +
+            '<ellipse cx="400" cy="230" rx="58" ry="52" fill="#D9A878" ' + s + ' />' +
+            '<path d="M350 242 Q376 226 400 238 Q424 226 450 242 Q442 276 400 278 Q358 276 350 242 Z" fill="#FAF4EA" />' +
+            '<ellipse cx="400" cy="236" rx="6.5" ry="4.5" fill="' + INK + '" />' +
+            '</g>' +
+            renderFace(mood, 400, 224, idPrefix, 'puppy');
+        } else if (variant === 2) {
+          // 變體 2：捲毛貴賓狗（頭頂雲朵般蓬鬆捲毛＋柔棕垂耳）
+          bodyMarkup =
+            '<g ' + f + '>' +
+            '<ellipse cx="342" cy="238" rx="20" ry="38" fill="#C9A282" ' + s + ' />' +
+            '<ellipse cx="458" cy="238" rx="20" ry="38" fill="#C9A282" ' + s + ' />' +
+            '<ellipse cx="400" cy="314" rx="52" ry="50" fill="#DEC0A3" ' + s + ' />' +
+            '<circle cx="400" cy="232" r="52" fill="#DEC0A3" ' + s + ' />' +
+            // 頭頂雲朵捲毛
+            '<circle cx="378" cy="184" r="18" fill="#E6CCB2" ' + s + ' />' +
+            '<circle cx="400" cy="178" r="20" fill="#E6CCB2" ' + s + ' />' +
+            '<circle cx="422" cy="184" r="18" fill="#E6CCB2" ' + s + ' />' +
+            '<ellipse cx="400" cy="242" rx="16" ry="12" fill="#F7EFE4" />' +
+            '<ellipse cx="400" cy="236" rx="6.5" ry="4.5" fill="' + INK + '" />' +
+            '</g>' +
+            renderFace(mood, 400, 224, idPrefix, 'puppy');
+        } else {
+          // 變體 0：大垂耳米格魯（左右大垂耳＋單眼可愛花斑＋小粉舌）
+          bodyMarkup =
+            '<g ' + f + '>' +
+            '<ellipse cx="340" cy="240" rx="20" ry="42" fill="#A98265" ' + s + ' />' +
+            '<ellipse cx="460" cy="240" rx="20" ry="42" fill="#A98265" ' + s + ' />' +
+            '<ellipse cx="400" cy="314" rx="54" ry="50" fill="#EFE4D6" ' + s + ' />' +
+            '<circle cx="400" cy="228" r="55" fill="#EFE4D6" ' + s + ' />' +
+            // 單眼可愛花斑
+            '<ellipse cx="380" cy="222" rx="17" ry="15" fill="#C49A78" opacity="0.85" />' +
+            '<ellipse cx="400" cy="242" rx="18" ry="13" fill="#FAF5EE" />' +
+            '<ellipse cx="400" cy="236" rx="7" ry="5" fill="' + INK + '" />' +
+            '</g>' +
+            renderFace(mood, 400, 222, idPrefix, 'puppy');
+        }
         break;
 
       case 'elephant':
+        // 超大扇子耳＋上揚彎彎長鼻子（鼻尖帶可愛小愛心/水珠）
         bodyMarkup =
           '<g ' + f + '>' +
-          '<ellipse cx="330" cy="236" rx="34" ry="44" fill="#B9C9D4" ' + s + ' />' +
-          '<ellipse cx="470" cy="236" rx="34" ry="44" fill="#B9C9D4" ' + s + ' />' +
+          '<ellipse cx="322" cy="234" rx="46" ry="56" fill="#B5C7D4" ' + s + ' />' +
+          '<ellipse cx="326" cy="236" rx="30" ry="38" fill="#DFC9C7" opacity="0.7" />' +
+          '<ellipse cx="478" cy="234" rx="46" ry="56" fill="#B5C7D4" ' + s + ' />' +
+          '<ellipse cx="474" cy="236" rx="30" ry="38" fill="#DFC9C7" opacity="0.7" />' +
           '<ellipse cx="400" cy="312" rx="60" ry="52" fill="#C4D3DD" ' + s + ' />' +
           '<circle cx="400" cy="228" r="56" fill="#C4D3DD" ' + s + ' />' +
-          '<path d="M400 242 Q402 284 426 278" fill="none" stroke="#B9C9D4" stroke-width="18" stroke-linecap="round" />' +
-          '<path d="M400 242 Q402 284 426 278" fill="none" stroke="' + INK + '" stroke-width="3" stroke-linecap="round" />' +
+          '<path d="M400 242 Q408 282 438 264 Q446 258 442 250" fill="none" stroke="#B5C7D4" stroke-width="18" stroke-linecap="round" />' +
+          '<path d="M400 242 Q408 282 438 264 Q446 258 442 250" fill="none" stroke="' + INK + '" stroke-width="3" stroke-linecap="round" />' +
+          // 鼻尖可愛小水珠／小愛心
+          '<path d="M448 240 C448 234 456 234 456 240 C456 245 452 248 452 248 C452 248 448 245 448 240 Z" fill="#E8A598" />' +
           '</g>' +
-          renderFace(mood, 400, 220, idPrefix);
+          renderFace(mood, 400, 218, idPrefix, 'cozy');
         break;
 
       case 'frog':
+        // 頭頂兩顆大大的凸起青蛙圓眼＋寬寬大笑嘴＋淡黃肚皮
         bodyMarkup =
           '<g ' + f + '>' +
-          '<circle cx="366" cy="186" r="22" fill="#B3CFA5" ' + s + ' />' +
-          '<circle cx="434" cy="186" r="22" fill="#B3CFA5" ' + s + ' />' +
-          '<ellipse cx="400" cy="312" rx="60" ry="48" fill="#B3CFA5" ' + s + ' />' +
-          '<ellipse cx="400" cy="318" rx="38" ry="28" fill="#E3EEDB" />' +
-          '<ellipse cx="400" cy="238" rx="62" ry="46" fill="#B3CFA5" ' + s + ' />' +
+          '<ellipse cx="400" cy="314" rx="60" ry="48" fill="#B3CFA5" ' + s + ' />' +
+          '<ellipse cx="400" cy="320" rx="38" ry="28" fill="#F4ECC5" />' +
+          '<ellipse cx="400" cy="242" rx="64" ry="44" fill="#B3CFA5" ' + s + ' />' +
+          // 頭頂大凸起青蛙圓眼
+          '<circle cx="366" cy="188" r="24" fill="#B3CFA5" ' + s + ' />' +
+          '<circle cx="366" cy="188" r="15" fill="#FFFDF8" />' +
+          '<circle cx="368" cy="188" r="7.5" fill="' + INK + '" />' +
+          '<circle cx="370.5" cy="185.5" r="2.6" fill="#FFFDF8" />' +
+          '<circle cx="434" cy="188" r="24" fill="#B3CFA5" ' + s + ' />' +
+          '<circle cx="434" cy="188" r="15" fill="#FFFDF8" />' +
+          '<circle cx="432" cy="188" r="7.5" fill="' + INK + '" />' +
+          '<circle cx="434.5" cy="185.5" r="2.6" fill="#FFFDF8" />' +
           '</g>' +
-          renderFace(mood, 400, 232, idPrefix);
+          '<ellipse cx="358" cy="246" rx="12" ry="7" fill="url(#' + idPrefix + '-blush)" />' +
+          '<ellipse cx="442" cy="246" rx="12" ry="7" fill="url(#' + idPrefix + '-blush)" />' +
+          (mood === 'surprised'
+            ? '<ellipse cx="400" cy="252" rx="8" ry="10" fill="#E39D91" stroke="' + INK + '" stroke-width="2.6" />'
+            : '<path d="M366 246 Q400 272 434 246" fill="none" stroke="' + INK + '" stroke-width="3.2" stroke-linecap="round" />');
         break;
 
       case 'owl':
+        // 雙圓大眼圈＋頭頂小羽簇＋胸前層層水彩羽毛弧紋
         bodyMarkup =
           '<g ' + f + '>' +
-          '<ellipse cx="400" cy="280" rx="64" ry="76" fill="#C4AD98" ' + s + ' />' +
-          '<ellipse cx="400" cy="306" rx="40" ry="42" fill="#EFE4D6" />' +
-          '<circle cx="378" cy="234" r="22" fill="#FAF4EC" ' + s + ' />' +
-          '<circle cx="422" cy="234" r="22" fill="#FAF4EC" ' + s + ' />' +
+          // 頭頂小羽簇
+          '<polygon points="354,218 364,186 384,210" fill="#B79E87" ' + s + ' />' +
+          '<polygon points="446,218 436,186 416,210" fill="#B79E87" ' + s + ' />' +
+          '<ellipse cx="400" cy="282" rx="64" ry="76" fill="#C4AD98" ' + s + ' />' +
+          '<ellipse cx="400" cy="308" rx="42" ry="42" fill="#EFE4D6" />' +
+          // 胸前層層水彩羽毛弧紋
+          '<path d="M374 294 Q382 302 390 294 M392 294 Q400 302 408 294 M410 294 Q418 302 426 294" fill="none" stroke="#B79E87" stroke-width="2.4" stroke-linecap="round" />' +
+          '<path d="M380 310 Q388 318 396 310 M404 310 Q412 318 420 310" fill="none" stroke="#B79E87" stroke-width="2.4" stroke-linecap="round" />' +
+          '<circle cx="378" cy="234" r="23" fill="#FAF4EC" ' + s + ' />' +
+          '<circle cx="422" cy="234" r="23" fill="#FAF4EC" ' + s + ' />' +
           '<polygon points="392,248 408,248 400,262" fill="#E0A96D" ' + s + ' />' +
           '</g>' +
-          renderFace(mood, 400, 234, idPrefix);
+          renderFace(mood, 400, 234, idPrefix, 'wise');
         break;
 
       case 'panda':
@@ -1044,20 +1243,28 @@
           '<ellipse cx="380" cy="228" rx="15" ry="12" fill="#68635E" opacity="0.85" />' +
           '<ellipse cx="420" cy="228" rx="15" ry="12" fill="#68635E" opacity="0.85" />' +
           '</g>' +
-          renderFace(mood, 400, 228, idPrefix);
+          renderFace(mood, 400, 228, idPrefix, 'cozy');
         break;
 
       case 'fox':
+        // 鮮明的尖頰狐狸臉型＋白色雙頰毛＋大蓬鬆白尖尾巴
         bodyMarkup =
           '<g ' + f + '>' +
-          '<polygon points="348,210 364,158 394,194" fill="#DC9B74" ' + s + ' />' +
-          '<polygon points="452,210 436,158 406,194" fill="#DC9B74" ' + s + ' />' +
-          '<ellipse cx="400" cy="314" rx="52" ry="50" fill="#DC9B74" ' + s + ' />' +
+          // 大蓬鬆白尖尾巴
+          '<path d="M440 332 Q518 308 504 242 Q492 222 470 244 Q462 282 436 306 Z" fill="#DC9B74" ' + s + ' />' +
+          '<path d="M498 258 Q506 240 492 228 Q478 232 472 248 Q486 254 498 258 Z" fill="#FAF3E8" />' +
+          '<polygon points="348,214 362,154 394,194" fill="#DC9B74" ' + s + ' />' +
+          '<polygon points="452,214 438,154 406,194" fill="#DC9B74" ' + s + ' />' +
+          '<ellipse cx="400" cy="314" rx="50" ry="50" fill="#DC9B74" ' + s + ' />' +
           '<ellipse cx="400" cy="318" rx="28" ry="32" fill="#FAF3E8" />' +
-          '<ellipse cx="400" cy="232" rx="58" ry="50" fill="#DC9B74" ' + s + ' />' +
-          '<path d="M350 245 Q400 282 450 245 Q425 276 400 276 Q375 276 350 245 Z" fill="#FAF3E8" />' +
+          // 鮮明尖頰狐狸臉型
+          '<path d="M342 232 Q352 184 400 184 Q448 184 458 232 Q440 272 400 278 Q360 272 342 232 Z" fill="#DC9B74" ' + s + ' />' +
+          // 白色雙頰毛
+          '<path d="M344 234 Q374 232 392 256 Q372 272 344 234 Z" fill="#FAF3E8" />' +
+          '<path d="M456 234 Q426 232 408 256 Q428 272 456 234 Z" fill="#FAF3E8" />' +
+          '<circle cx="400" cy="248" r="5" fill="' + INK + '" />' +
           '</g>' +
-          renderFace(mood, 400, 228, idPrefix);
+          renderFace(mood, 400, 226, idPrefix, 'wise');
         break;
 
       case 'turtle':
@@ -1069,7 +1276,7 @@
           '<ellipse cx="348" cy="340" rx="16" ry="11" fill="#C4D7B7" ' + s + ' />' +
           '<ellipse cx="422" cy="340" rx="16" ry="11" fill="#C4D7B7" ' + s + ' />' +
           '</g>' +
-          renderFace(mood, 462, 256, idPrefix);
+          renderFace(mood, 462, 256, idPrefix, 'cozy');
         break;
 
       case 'squirrel':
@@ -1081,7 +1288,7 @@
           '<ellipse cx="398" cy="312" rx="48" ry="48" fill="#C99A78" ' + s + ' />' +
           '<circle cx="398" cy="232" r="50" fill="#C99A78" ' + s + ' />' +
           '</g>' +
-          renderFace(mood, 398, 230, idPrefix);
+          renderFace(mood, 398, 230, idPrefix, 'sparkle');
         break;
 
       case 'chick':
@@ -1092,7 +1299,7 @@
           '<ellipse cx="464" cy="286" rx="16" ry="24" fill="#EED484" ' + s + ' />' +
           '<polygon points="392,286 408,286 400,298" fill="#E5A26C" ' + s + ' />' +
           '</g>' +
-          renderFace(mood, 400, 266, idPrefix);
+          renderFace(mood, 400, 266, idPrefix, 'sparkle');
         break;
 
       case 'whale':
@@ -1102,7 +1309,7 @@
           '<path d="M330 302 Q405 326 476 300 Q456 328 405 330 Q350 330 330 302 Z" fill="#E8F1F6" />' +
           '<path d="M400 208 Q396 172 376 168 M400 208 Q404 172 424 168" fill="none" stroke="#99BFD4" stroke-width="5" stroke-linecap="round" />' +
           '</g>' +
-          renderFace(mood, 386, 268, idPrefix);
+          renderFace(mood, 386, 268, idPrefix, 'cozy');
         break;
 
       case 'bee':
@@ -1113,7 +1320,7 @@
           '<ellipse cx="400" cy="276" rx="64" ry="50" fill="#F3DC8E" ' + s + ' />' +
           '<path d="M372 228 L372 324 M418 228 L418 324" stroke="#7A6552" stroke-width="10" opacity="0.7" />' +
           '</g>' +
-          renderFace(mood, 400, 272, idPrefix);
+          renderFace(mood, 400, 272, idPrefix, 'sparkle');
         break;
 
       case 'cloud':
@@ -1124,7 +1331,7 @@
           '<circle cx="400" cy="242" r="56" fill="#FFFDF8" ' + s + ' />' +
           '<rect x="342" y="264" width="116" height="52" fill="#FFFDF8" />' +
           '</g>' +
-          renderFace(mood, 400, 266, idPrefix);
+          renderFace(mood, 400, 266, idPrefix, 'cozy');
         break;
 
       case 'train':
@@ -1136,7 +1343,7 @@
           '<circle cx="352" cy="336" r="24" fill="#8C7B6D" ' + s + ' />' +
           '<circle cx="448" cy="336" r="24" fill="#8C7B6D" ' + s + ' />' +
           '</g>' +
-          renderFace(mood, 385, 276, idPrefix);
+          renderFace(mood, 385, 276, idPrefix, 'cozy');
         break;
 
       case 'bus':
@@ -1149,7 +1356,7 @@
           '<circle cx="346" cy="336" r="22" fill="#8C7B6D" ' + s + ' />' +
           '<circle cx="454" cy="336" r="22" fill="#8C7B6D" ' + s + ' />' +
           '</g>' +
-          renderFace(mood, 400, 294, idPrefix);
+          renderFace(mood, 400, 294, idPrefix, 'cozy');
         break;
 
       case 'car':
@@ -1160,7 +1367,7 @@
           '<circle cx="352" cy="332" r="22" fill="#8C7B6D" ' + s + ' />' +
           '<circle cx="448" cy="332" r="22" fill="#8C7B6D" ' + s + ' />' +
           '</g>' +
-          renderFace(mood, 400, 286, idPrefix);
+          renderFace(mood, 400, 286, idPrefix, 'cozy');
         break;
 
       case 'star':
@@ -1168,24 +1375,65 @@
           '<g ' + f + '>' +
           '<polygon points="400,170 424,228 486,232 438,272 454,334 400,298 346,334 362,272 314,232 376,228" fill="#F4DF98" ' + s + ' />' +
           '</g>' +
-          renderFace(mood, 400, 258, idPrefix);
+          renderFace(mood, 400, 258, idPrefix, 'sparkle');
         break;
 
       case 'bear':
       default:
-        bodyMarkup =
-          '<g ' + f + '>' +
-          '<circle cx="354" cy="184" r="20" fill="#CFAF92" ' + s + ' />' +
-          '<circle cx="354" cy="184" r="10" fill="#E5CCB5" />' +
-          '<circle cx="446" cy="184" r="20" fill="#CFAF92" ' + s + ' />' +
-          '<circle cx="446" cy="184" r="10" fill="#E5CCB5" />' +
-          '<ellipse cx="400" cy="314" rx="58" ry="52" fill="#CFAF92" ' + s + ' />' +
-          '<ellipse cx="400" cy="318" rx="34" ry="30" fill="#EDE0D1" />' +
-          '<circle cx="400" cy="230" r="56" fill="#CFAF92" ' + s + ' />' +
-          '<ellipse cx="400" cy="244" rx="20" ry="14" fill="#EDE0D1" />' +
-          '<ellipse cx="400" cy="238" rx="7" ry="5" fill="' + INK + '" />' +
-          '</g>' +
-          renderFace(mood, 400, 224, idPrefix);
+        if (variant === 1) {
+          // 變體 1：奶油白北極熊（雪白微暖毛色、較圓胖體型、淡藍耳內）
+          bodyMarkup =
+            '<g ' + f + '>' +
+            '<circle cx="352" cy="186" r="19" fill="#F6F2E9" ' + s + ' />' +
+            '<circle cx="352" cy="186" r="9.5" fill="#CFE0EA" />' +
+            '<circle cx="448" cy="186" r="19" fill="#F6F2E9" ' + s + ' />' +
+            '<circle cx="448" cy="186" r="9.5" fill="#CFE0EA" />' +
+            '<ellipse cx="400" cy="314" rx="64" ry="54" fill="#F6F2E9" ' + s + ' />' +
+            '<ellipse cx="400" cy="320" rx="38" ry="32" fill="#FFFDF9" />' +
+            '<ellipse cx="400" cy="230" rx="60" ry="54" fill="#F6F2E9" ' + s + ' />' +
+            '<ellipse cx="400" cy="244" rx="21" ry="14" fill="#FFFDF9" />' +
+            '<ellipse cx="400" cy="238" rx="7" ry="5" fill="' + INK + '" />' +
+            '</g>' +
+            renderFace(mood, 400, 224, idPrefix, 'cozy');
+        } else if (variant === 2) {
+          // 變體 2：可可小灰熊（柔和可可灰、胸前淺色 V 字月牙毛、可愛小雀斑）
+          bodyMarkup =
+            '<g ' + f + '>' +
+            '<circle cx="354" cy="184" r="20" fill="#B5A497" ' + s + ' />' +
+            '<circle cx="354" cy="184" r="10" fill="#D8CCC2" />' +
+            '<circle cx="446" cy="184" r="20" fill="#B5A497" ' + s + ' />' +
+            '<circle cx="446" cy="184" r="10" fill="#D8CCC2" />' +
+            '<ellipse cx="400" cy="314" rx="58" ry="52" fill="#B5A497" ' + s + ' />' +
+            // 胸前淺色 V 字月牙毛
+            '<path d="M372 292 Q400 322 428 292 Q400 306 372 292 Z" fill="#EFE7DD" />' +
+            '<circle cx="400" cy="230" r="56" fill="#B5A497" ' + s + ' />' +
+            '<ellipse cx="400" cy="244" rx="20" ry="14" fill="#E8DFD5" />' +
+            '<ellipse cx="400" cy="238" rx="7" ry="5" fill="' + INK + '" />' +
+            '</g>' +
+            renderFace(mood, 400, 224, idPrefix, 'cozy') +
+            // 可愛小雀斑
+            '<g fill="' + INK_SOFT + '" opacity="0.6">' +
+            '<circle cx="372" cy="238" r="1.6" /><circle cx="378" cy="242" r="1.4" />' +
+            '<circle cx="428" cy="238" r="1.6" /><circle cx="422" cy="242" r="1.4" />' +
+            '</g>';
+        } else {
+          // 變體 0：暖棕捲毛泰迪熊（頭頂一撮捲毛、圓潤臉頰）
+          bodyMarkup =
+            '<g ' + f + '>' +
+            '<circle cx="354" cy="184" r="20" fill="#CFAF92" ' + s + ' />' +
+            '<circle cx="354" cy="184" r="10" fill="#E5CCB5" />' +
+            '<circle cx="446" cy="184" r="20" fill="#CFAF92" ' + s + ' />' +
+            '<circle cx="446" cy="184" r="10" fill="#E5CCB5" />' +
+            '<ellipse cx="400" cy="314" rx="58" ry="52" fill="#CFAF92" ' + s + ' />' +
+            '<ellipse cx="400" cy="318" rx="34" ry="30" fill="#EDE0D1" />' +
+            '<circle cx="400" cy="230" r="56" fill="#CFAF92" ' + s + ' />' +
+            // 頭頂一撮可愛捲毛
+            '<path d="M394 176 Q400 162 412 172 Q406 180 398 178" fill="#CFAF92" ' + s + ' />' +
+            '<ellipse cx="400" cy="244" rx="20" ry="14" fill="#EDE0D1" />' +
+            '<ellipse cx="400" cy="238" rx="7" ry="5" fill="' + INK + '" />' +
+            '</g>' +
+            renderFace(mood, 400, 224, idPrefix, 'cozy');
+        }
         break;
     }
 
