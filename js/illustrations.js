@@ -688,16 +688,13 @@
         break;
 
       case 'sleep_cozy':
-        // 雙手抱著溫柔小枕頭/小被子
+        // 柔和下垂放鬆的小手臂與小腳丫（不畫外層被子避免與服飾層疊穿幫）
         arms =
-          '<rect x="358" y="294" width="84" height="44" rx="18" fill="#E8D7E4" stroke="' + INK + '" stroke-width="2.6" />' +
-          '<path d="M372 316 Q400 326 428 316" fill="none" stroke="#FFFDF8" stroke-width="2.4" stroke-dasharray="4 4" opacity="0.8" />' +
-          '<circle cx="400" cy="312" r="4.5" fill="#F4DF98" />' +
-          '<ellipse cx="358" cy="314" rx="13" ry="20" fill="' + c.main + '" ' + s + ' transform="rotate(-24 358 314)" />' +
-          '<ellipse cx="442" cy="314" rx="13" ry="20" fill="' + c.main + '" ' + s + ' transform="rotate(24 442 314)" />';
+          '<ellipse cx="348" cy="312" rx="13" ry="22" fill="' + c.main + '" ' + s + ' transform="rotate(14 348 312)" />' +
+          '<ellipse cx="452" cy="312" rx="13" ry="22" fill="' + c.main + '" ' + s + ' transform="rotate(-14 452 312)" />';
         feet =
-          '<ellipse cx="376" cy="360" rx="16" ry="11" fill="' + c.main + '" ' + s + ' transform="rotate(10 376 360)" />' +
-          '<ellipse cx="424" cy="360" rx="16" ry="11" fill="' + c.main + '" ' + s + ' transform="rotate(-10 424 360)" />';
+          '<ellipse cx="376" cy="360" rx="16" ry="11" fill="' + c.main + '" ' + s + ' transform="rotate(8 376 360)" />' +
+          '<ellipse cx="424" cy="360" rx="16" ry="11" fill="' + c.main + '" ' + s + ' transform="rotate(-8 424 360)" />';
         break;
 
       default:
@@ -740,7 +737,7 @@
 
     // 交通工具與特殊形體僅加輕巧頭頂點綴，不套身體服飾
     if (!isLimbAnimalHero(heroId)) {
-      var topY = isVehicleHero(heroId) ? 196 : 194;
+      var topY = isVehicleHero(heroId) ? 206 : 204;
       if (hatIdx % 3 === 0) {
         return (
           '<g class="hero-outfit" ' + f + '>' +
@@ -766,8 +763,8 @@
       );
     }
 
-    // 依動物頭頂高度微調頭飾 y 座標（基準 y≈172）
-    var hy = heroId === 'chick' ? 214 : heroId === 'owl' ? 196 : 172;
+    // 依動物頭頂高度微調頭飾 y 座標（整體下移 12px 貼合頭頂，不再浮空）
+    var hy = heroId === 'chick' ? 226 : heroId === 'owl' ? 208 : 184;
     var hat = '';
 
     switch (hatIdx) {
@@ -841,85 +838,82 @@
         break;
     }
 
-    // 身體服飾（基準 y≈295–350）
+    // 精緻小巧身體服飾（收斂於胸前頸部 x: 372~428, y: 286~334，絕不遮壓手臂與腳掌）
     var cloth = '';
     switch (clothIdx) {
       case 0: // 點點小圍巾
         cloth =
-          '<path d="M358 282 Q400 298 442 282 Q444 298 400 308 Q356 298 358 282 Z" fill="#E5A89C" ' + s + ' />' +
-          '<rect x="412" y="294" width="16" height="34" rx="6" fill="#E5A89C" ' + s + ' transform="rotate(-10 420 310)" />' +
-          '<circle cx="380" cy="294" r="3" fill="#FFFDF8" opacity="0.85" />' +
-          '<circle cx="400" cy="298" r="3" fill="#FFFDF8" opacity="0.85" />' +
-          '<circle cx="420" cy="312" r="2.8" fill="#FFFDF8" opacity="0.85" />';
+          '<path d="M372 286 Q400 298 428 286 Q430 298 400 306 Q370 298 372 286 Z" fill="#E5A89C" ' + s + ' />' +
+          '<rect x="408" y="295" width="13" height="24" rx="5" fill="#E5A89C" ' + s + ' transform="rotate(-8 414 307)" />' +
+          '<circle cx="386" cy="295" r="2.5" fill="#FFFDF8" opacity="0.88" />' +
+          '<circle cx="400" cy="298" r="2.5" fill="#FFFDF8" opacity="0.88" />';
         break;
-      case 1: // 可愛吊帶褲
+      case 1: // 精緻小吊帶
         cloth =
-          '<path d="M354 316 Q400 326 446 316 L440 352 Q400 362 360 352 Z" fill="#A9C1D4" ' + s + ' />' +
-          '<line x1="376" y1="286" x2="376" y2="320" stroke="#93AFC6" stroke-width="8" stroke-linecap="round" />' +
-          '<line x1="424" y1="286" x2="424" y2="320" stroke="#93AFC6" stroke-width="8" stroke-linecap="round" />' +
-          '<circle cx="376" cy="322" r="4" fill="#F4DF98" stroke="' + INK + '" stroke-width="1.6" />' +
-          '<circle cx="424" cy="322" r="4" fill="#F4DF98" stroke="' + INK + '" stroke-width="1.6" />' +
-          '<rect x="388" y="328" width="24" height="16" rx="5" fill="#BDD2E0" stroke="' + INK_SOFT + '" stroke-width="1.8" />';
+          '<line x1="382" y1="288" x2="382" y2="320" stroke="#93AFC6" stroke-width="6" stroke-linecap="round" />' +
+          '<line x1="418" y1="288" x2="418" y2="320" stroke="#93AFC6" stroke-width="6" stroke-linecap="round" />' +
+          '<rect x="376" y="316" width="48" height="16" rx="6" fill="#A9C1D4" ' + s + ' />' +
+          '<circle cx="384" cy="321" r="3" fill="#F4DF98" stroke="' + INK + '" stroke-width="1.4" />' +
+          '<circle cx="416" cy="321" r="3" fill="#F4DF98" stroke="' + INK + '" stroke-width="1.4" />';
         break;
-      case 2: // 小碎花圍裙
+      case 2: // 小碎花小圍裙
         cloth =
-          '<path d="M372 292 H428 L438 348 Q400 358 362 348 Z" fill="#FAF4E8" ' + s + ' />' +
-          '<circle cx="388" cy="322" r="5" fill="#EBB8B0" /><circle cx="388" cy="322" r="2" fill="#F4DF98" />' +
-          '<circle cx="412" cy="332" r="5" fill="#C9D8C2" /><circle cx="412" cy="332" r="2" fill="#F4DF98" />';
+          '<path d="M378 292 H422 L426 330 Q400 336 374 330 Z" fill="#FAF4E8" ' + s + ' />' +
+          '<circle cx="392" cy="312" r="4" fill="#EBB8B0" /><circle cx="392" cy="312" r="1.6" fill="#F4DF98" />' +
+          '<circle cx="409" cy="318" r="4" fill="#C9D8C2" /><circle cx="409" cy="318" r="1.6" fill="#F4DF98" />';
         break;
-      case 3: // 格紋小斗篷
+      case 3: // 格紋小領巾
         cloth =
-          '<path d="M356 286 Q400 296 444 286 L454 328 Q400 340 346 328 Z" fill="#E6CFAF" ' + s + ' />' +
-          '<path d="M362 308 Q400 318 438 308" fill="none" stroke="#C9A882" stroke-width="2.5" stroke-dasharray="5 5" />' +
-          '<circle cx="400" cy="296" r="5" fill="#D99B8C" ' + s + ' />';
+          '<path d="M372 288 Q400 296 428 288 L400 318 Z" fill="#E6CFAF" ' + s + ' />' +
+          '<circle cx="400" cy="296" r="4" fill="#D99B8C" ' + s + ' />';
         break;
-      case 4: // 星星睡衣
+      case 4: // 星星小圍兜
         cloth =
-          '<path d="M358 292 Q400 302 442 292 L444 344 Q400 354 356 344 Z" fill="#C9D6E4" ' + s + ' />' +
-          '<circle cx="382" cy="318" r="4" fill="#F4DF98" /><circle cx="416" cy="316" r="3.5" fill="#F4DF98" />' +
-          '<circle cx="400" cy="334" r="4" fill="#FFFDF8" />';
+          '<path d="M376 288 Q400 296 424 288 Q426 318 400 322 Q374 318 376 288 Z" fill="#C9D6E4" ' + s + ' />' +
+          '<circle cx="390" cy="304" r="3" fill="#F4DF98" /><circle cx="410" cy="304" r="2.8" fill="#F4DF98" />' +
+          '<circle cx="400" cy="313" r="3" fill="#FFFDF8" />';
         break;
       case 5: // 蝴蝶領結
         cloth =
-          '<ellipse cx="388" cy="288" rx="13" ry="8" fill="#D99B8C" ' + s + ' transform="rotate(-12 388 288)" />' +
-          '<ellipse cx="412" cy="288" rx="13" ry="8" fill="#D99B8C" ' + s + ' transform="rotate(12 412 288)" />' +
-          '<circle cx="400" cy="288" r="5.5" fill="#F2D78B" ' + s + ' />' +
-          '<circle cx="400" cy="312" r="3.5" fill="' + INK_SOFT + '" /><circle cx="400" cy="328" r="3.5" fill="' + INK_SOFT + '" />';
+          '<ellipse cx="389" cy="290" rx="11" ry="7" fill="#D99B8C" ' + s + ' transform="rotate(-12 389 290)" />' +
+          '<ellipse cx="411" cy="290" rx="11" ry="7" fill="#D99B8C" ' + s + ' transform="rotate(12 411 290)" />' +
+          '<circle cx="400" cy="290" r="4.8" fill="#F2D78B" ' + s + ' />' +
+          '<circle cx="400" cy="310" r="3" fill="' + INK_SOFT + '" /><circle cx="400" cy="322" r="3" fill="' + INK_SOFT + '" />';
         break;
       case 6: // 探險小背包背帶
         cloth =
-          '<path d="M372 284 Q366 318 370 346" fill="none" stroke="#B69474" stroke-width="9" stroke-linecap="round" />' +
-          '<path d="M428 284 Q434 318 430 346" fill="none" stroke="#B69474" stroke-width="9" stroke-linecap="round" />' +
-          '<line x1="370" y1="312" x2="430" y2="312" stroke="#D9A76C" stroke-width="6" stroke-linecap="round" />' +
-          '<rect x="394" y="306" width="12" height="12" rx="3" fill="#F2D78B" ' + s + ' />';
+          '<path d="M380 288 Q376 310 380 328" fill="none" stroke="#B69474" stroke-width="6.5" stroke-linecap="round" />' +
+          '<path d="M420 288 Q424 310 420 328" fill="none" stroke="#B69474" stroke-width="6.5" stroke-linecap="round" />' +
+          '<line x1="380" y1="308" x2="420" y2="308" stroke="#D9A76C" stroke-width="4.5" stroke-linecap="round" />' +
+          '<rect x="395" y="303" width="10" height="10" rx="2.5" fill="#F2D78B" ' + s + ' />';
         break;
-      case 7: // 條紋小毛衣
+      case 7: // 條紋小領巾
         cloth =
-          '<path d="M356 292 Q400 302 444 292 L446 340 Q400 350 354 340 Z" fill="#E8C6A8" ' + s + ' />' +
-          '<path d="M358 310 Q400 318 442 310" fill="none" stroke="#FFFDF8" stroke-width="5" />' +
-          '<path d="M356 326 Q400 334 444 326" fill="none" stroke="#C99678" stroke-width="4" />';
+          '<path d="M374 288 Q400 298 426 288 L422 316 Q400 324 378 316 Z" fill="#E8C6A8" ' + s + ' />' +
+          '<path d="M378 302 Q400 308 422 302" fill="none" stroke="#FFFDF8" stroke-width="3.5" />' +
+          '<path d="M380 311 Q400 317 420 311" fill="none" stroke="#C99678" stroke-width="3" />';
         break;
       case 8: // 荷葉邊小領子
         cloth =
-          '<path d="M362 286 Q374 304 386 294 Q400 310 414 294 Q426 304 438 286 Q400 296 362 286 Z" fill="#FFFDF8" ' + s + ' />' +
-          '<circle cx="400" cy="296" r="4" fill="#E8A598" />';
+          '<path d="M372 286 Q382 302 392 293 Q400 306 408 293 Q418 302 428 286 Q400 294 372 286 Z" fill="#FFFDF8" ' + s + ' />' +
+          '<circle cx="400" cy="294" r="3.5" fill="#E8A598" />';
         break;
-      case 9: // 柔橘披風
+      case 9: // 柔橘小披肩
         cloth =
-          '<path d="M360 286 Q400 296 440 286 L452 336 Q400 348 348 336 Z" fill="#E2A88C" ' + s + ' />' +
-          '<circle cx="400" cy="292" r="5" fill="#F4DF98" ' + s + ' />';
+          '<path d="M374 288 Q400 296 426 288 L430 314 Q400 324 370 314 Z" fill="#E2A88C" ' + s + ' />' +
+          '<circle cx="400" cy="294" r="4" fill="#F4DF98" ' + s + ' />';
         break;
-      case 10: // 園丁背心
+      case 10: // 園丁小吊帶
         cloth =
-          '<path d="M362 290 H392 V344 H360 Z" fill="#B5CCA8" ' + s + ' />' +
-          '<path d="M408 290 H438 L440 344 H408 Z" fill="#B5CCA8" ' + s + ' />' +
-          '<ellipse cx="424" cy="312" rx="6" ry="10" fill="#89A87E" transform="rotate(18 424 312)" />';
+          '<line x1="382" y1="288" x2="382" y2="324" stroke="#9DB88E" stroke-width="6.5" stroke-linecap="round" />' +
+          '<line x1="418" y1="288" x2="418" y2="324" stroke="#9DB88E" stroke-width="6.5" stroke-linecap="round" />' +
+          '<ellipse cx="400" cy="306" rx="7" ry="4" fill="#89A87E" transform="rotate(-16 400 306)" />';
         break;
       case 11:
       default: // 雲朵小圍兜
         cloth =
-          '<path d="M368 286 Q400 294 432 286 Q436 322 400 326 Q364 322 368 286 Z" fill="#F4DCE0" ' + s + ' />' +
-          '<ellipse cx="400" cy="308" rx="14" ry="7" fill="#FFFDF8" />';
+          '<path d="M376 288 Q400 295 424 288 Q426 316 400 320 Q374 316 376 288 Z" fill="#F4DCE0" ' + s + ' />' +
+          '<ellipse cx="400" cy="306" rx="11" ry="5.5" fill="#FFFDF8" />';
         break;
     }
 
@@ -1496,49 +1490,17 @@
    * 依分鏡構圖 (0~4) 繪製專屬前景與空間裝飾
    */
   function renderLayoutDecor(layoutIdx, idPrefix) {
+    // 僅保留極淡柔和光暈，移除所有不明虛線弧線、懸空方塊與突兀色塊
     switch (layoutIdx) {
       case 0:
-        // 開場中景：右側焦點水彩光暈與互動引導點點
-        return (
-          '<circle cx="520" cy="272" r="78" fill="#FFFDF8" opacity="0.45" filter="url(#' + idPrefix + '-wc-wash)" />' +
-          '<path d="M318 258 Q400 238 452 256" fill="none" stroke="' + INK_SOFT + '" stroke-width="2" stroke-dasharray="4 7" opacity="0.45" />'
-        );
-      case 1:
-        // 行進探索：左側豐富前景小丘與草叢
-        return (
-          '<path d="M0 375 Q145 338 295 385 L295 450 L0 450 Z" fill="#C4D8B6" opacity="0.58" filter="url(#' + idPrefix + '-wc-brush)" />' +
-          '<circle cx="95" cy="378" r="14" fill="#EBB8B0" opacity="0.7" />' +
-          '<circle cx="95" cy="378" r="5" fill="#F2D88F" opacity="0.85" />'
-        );
+        return '<circle cx="525" cy="295" r="76" fill="#FFFDF8" opacity="0.28" filter="url(#' + idPrefix + '-wc-wash)" />';
       case 2:
-        // 溫馨特寫：柔焦水彩光暈襯底
-        return (
-          '<circle cx="400" cy="260" r="175" fill="#FFFDF8" opacity="0.52" filter="url(#' + idPrefix + '-wc-wash)" />' +
-          '<circle cx="400" cy="260" r="150" fill="none" stroke="#E5D5C3" stroke-width="2" stroke-dasharray="8 8" opacity="0.55" />'
-        );
+        return '<circle cx="385" cy="280" r="150" fill="#FFFDF8" opacity="0.32" filter="url(#' + idPrefix + '-wc-wash)" />';
+      case 1:
       case 3:
-        // 開闊繪本遠景：上方大片遠山、雲朵與飛鳥
-        return (
-          '<path d="M0 295 Q160 215 340 278 T660 250 T800 285 L800 325 L0 325 Z" fill="#C6D6C8" opacity="0.5" filter="url(#' + idPrefix + '-wc-brush)" />' +
-          '<g class="svg-cloud-slow" opacity="0.88">' +
-          '  <ellipse cx="320" cy="76" rx="52" ry="20" fill="#FFFDF8" />' +
-          '  <ellipse cx="354" cy="68" rx="34" ry="18" fill="#FFFDF8" />' +
-          '</g>' +
-          '<path d="M475 110 Q484 102 493 110 Q502 102 511 110" fill="none" stroke="' + INK_SOFT + '" stroke-width="2" stroke-linecap="round" opacity="0.65" />' +
-          '<path d="M525 132 Q532 126 539 132 Q546 126 553 132" fill="none" stroke="' + INK_SOFT + '" stroke-width="1.8" stroke-linecap="round" opacity="0.55" />'
-        );
       case 4:
       default:
-        // 活潑對角構圖：周圍水彩點點與手繪小星
-        return (
-          '<g opacity="0.68">' +
-          '  <circle cx="155" cy="140" r="10" fill="#E8B8AC" />' +
-          '  <circle cx="185" cy="112" r="6" fill="#F2D88F" />' +
-          '  <circle cx="635" cy="315" r="11" fill="#B9D0DE" />' +
-          '  <circle cx="670" cy="285" r="7" fill="#C5DAB8" />' +
-          '  <circle cx="205" cy="365" r="8" fill="#DFC5E0" />' +
-          '</g>'
-        );
+        return '<circle cx="400" cy="240" r="120" fill="#FFFDF8" opacity="0.2" filter="url(#' + idPrefix + '-wc-wash)" />';
     }
   }
 
@@ -1612,182 +1574,12 @@
     var st = artStyle || ART_STYLES[0];
     var accent = st.accent || INK_SOFT;
     var tint = st.paperTint || '#FAF5E8';
-    var frame = '';
 
-    switch (st.frameType) {
-      case 'oval-vintage':
-        frame =
-          '<ellipse cx="400" cy="225" rx="372" ry="204" fill="none" stroke="' + accent + '" stroke-width="2.6" opacity="0.62" />' +
-          '<ellipse cx="400" cy="225" rx="362" ry="194" fill="none" stroke="' + accent + '" stroke-width="1.2" stroke-dasharray="4 4" opacity="0.52" />' +
-          '<circle cx="44" cy="40" r="6" fill="' + accent + '" opacity="0.35" />' +
-          '<circle cx="756" cy="40" r="6" fill="' + accent + '" opacity="0.35" />' +
-          '<circle cx="44" cy="410" r="6" fill="' + accent + '" opacity="0.35" />' +
-          '<circle cx="756" cy="410" r="6" fill="' + accent + '" opacity="0.35" />';
-        break;
-
-      case 'torn-collage':
-        frame =
-          '<polygon points="0,0 130,0 108,26 62,22 24,58 0,92" fill="' + accent + '" opacity="0.28" filter="url(#' + idPrefix + '-paper-shadow)" />' +
-          '<polygon points="800,0 675,0 698,28 746,24 776,66 800,94" fill="' + accent + '" opacity="0.24" filter="url(#' + idPrefix + '-paper-shadow)" />' +
-          '<polygon points="0,450 120,450 96,424 44,428 18,386 0,360" fill="' + accent + '" opacity="0.24" filter="url(#' + idPrefix + '-paper-shadow)" />' +
-          '<polygon points="800,450 670,450 704,422 752,428 778,388 800,358" fill="' + accent + '" opacity="0.28" filter="url(#' + idPrefix + '-paper-shadow)" />' +
-          '<path d="M18 22 L782 18 L786 432 L16 428 Z" fill="none" stroke="' + accent + '" stroke-width="2.2" opacity="0.45" />';
-        break;
-
-      case 'crayon-frame':
-        frame =
-          '<rect x="14" y="14" width="772" height="422" rx="20" fill="none" stroke="' + accent + '" stroke-width="4.5" opacity="0.58" filter="url(#' + idPrefix + '-crayon-grain)" />' +
-          '<rect x="22" y="22" width="756" height="406" rx="16" fill="none" stroke="' + INK_SOFT + '" stroke-width="1.6" stroke-dasharray="10 6" opacity="0.42" />';
-        break;
-
-      case 'chalk-soft':
-        frame =
-          '<rect x="16" y="16" width="768" height="418" rx="22" fill="none" stroke="' + accent + '" stroke-width="5" opacity="0.38" filter="url(#' + idPrefix + '-chalk-dust)" />' +
-          '<rect x="24" y="24" width="752" height="402" rx="18" fill="none" stroke="#FFFDF8" stroke-width="2" stroke-dasharray="6 8" opacity="0.65" />';
-        break;
-
-      case 'pencil-sketch':
-        frame =
-          '<rect x="16" y="16" width="768" height="418" rx="12" fill="none" stroke="' + accent + '" stroke-width="1.6" opacity="0.65" filter="url(#' + idPrefix + '-crayon-grain)" />' +
-          '<rect x="21" y="21" width="758" height="408" rx="10" fill="none" stroke="' + INK_SOFT + '" stroke-width="1" opacity="0.4" />' +
-          '<path d="M16 44 L44 16 M756 16 L784 44 M16 406 L44 434 M756 434 L784 406" stroke="' + accent + '" stroke-width="1.6" opacity="0.55" />';
-        break;
-
-      case 'gouache-mat':
-        frame =
-          '<rect x="10" y="10" width="780" height="430" rx="14" fill="none" stroke="' + accent + '" stroke-width="8" opacity="0.35" />' +
-          '<rect x="20" y="20" width="760" height="410" rx="10" fill="none" stroke="' + accent + '" stroke-width="1.8" opacity="0.55" />';
-        break;
-
-      case 'felt-stitch':
-        frame =
-          '<rect x="14" y="14" width="772" height="422" rx="24" fill="none" stroke="' + accent + '" stroke-width="3.2" stroke-dasharray="10 7" stroke-linecap="round" opacity="0.72" />' +
-          // 四角手作圓鈕扣
-          '<g opacity="0.78">' +
-          '  <circle cx="34" cy="34" r="10" fill="' + accent + '" /><circle cx="31" cy="34" r="1.5" fill="#FFFDF8" /><circle cx="37" cy="34" r="1.5" fill="#FFFDF8" />' +
-          '  <circle cx="766" cy="34" r="10" fill="' + accent + '" /><circle cx="763" cy="34" r="1.5" fill="#FFFDF8" /><circle cx="769" cy="34" r="1.5" fill="#FFFDF8" />' +
-          '  <circle cx="34" cy="416" r="10" fill="' + accent + '" /><circle cx="31" cy="416" r="1.5" fill="#FFFDF8" /><circle cx="37" cy="416" r="1.5" fill="#FFFDF8" />' +
-          '  <circle cx="766" cy="416" r="10" fill="' + accent + '" /><circle cx="763" cy="416" r="1.5" fill="#FFFDF8" /><circle cx="769" cy="416" r="1.5" fill="#FFFDF8" />' +
-          '</g>';
-        break;
-
-      case 'minimal-clean':
-        frame =
-          '<rect x="20" y="20" width="760" height="410" rx="6" fill="none" stroke="' + accent + '" stroke-width="1.4" opacity="0.5" />' +
-          '<line x1="20" y1="36" x2="54" y2="36" stroke="' + accent + '" stroke-width="2" opacity="0.55" />' +
-          '<line x1="746" y1="414" x2="780" y2="414" stroke="' + accent + '" stroke-width="2" opacity="0.55" />';
-        break;
-
-      case 'pen-margin':
-        frame =
-          '<rect x="22" y="18" width="756" height="414" rx="4" fill="none" stroke="' + accent + '" stroke-width="1.4" opacity="0.6" />' +
-          '<rect x="28" y="24" width="744" height="402" rx="2" fill="none" stroke="' + accent + '" stroke-width="0.9" opacity="0.45" />';
-        break;
-
-      case 'botanical-border':
-        frame =
-          '<rect x="16" y="16" width="768" height="418" rx="18" fill="none" stroke="' + accent + '" stroke-width="2" opacity="0.55" />' +
-          '<g fill="' + accent + '" opacity="0.52">' +
-          '  <ellipse cx="38" cy="36" rx="12" ry="5" transform="rotate(-35 38 36)" />' +
-          '  <ellipse cx="52" cy="48" rx="10" ry="4" transform="rotate(20 52 48)" />' +
-          '  <ellipse cx="762" cy="36" rx="12" ry="5" transform="rotate(35 762 36)" />' +
-          '  <ellipse cx="748" cy="48" rx="10" ry="4" transform="rotate(-20 748 48)" />' +
-          '  <ellipse cx="38" cy="414" rx="12" ry="5" transform="rotate(35 38 414)" />' +
-          '  <ellipse cx="762" cy="414" rx="12" ry="5" transform="rotate(-35 762 414)" />' +
-          '</g>';
-        break;
-
-      case 'paper-cut':
-        frame =
-          '<path d="M0 0 H800 V450 H0 Z M26 26 V424 H774 V26 Z" fill="' + tint + '" fill-rule="evenodd" opacity="0.72" filter="url(#' + idPrefix + '-paper-shadow)" />' +
-          '<rect x="26" y="26" width="748" height="398" rx="16" fill="none" stroke="' + accent + '" stroke-width="2.4" opacity="0.58" />';
-        break;
-
-      case 'lamp-glow':
-        frame =
-          '<rect x="0" y="0" width="800" height="450" fill="url(#' + idPrefix + '-lamp-vignette)" />' +
-          '<rect x="16" y="16" width="768" height="418" rx="22" fill="none" stroke="' + accent + '" stroke-width="2" stroke-dasharray="3 6" opacity="0.65" />';
-        break;
-
-      case 'dot-play':
-        frame =
-          '<rect x="16" y="16" width="768" height="418" rx="20" fill="none" stroke="' + accent + '" stroke-width="2.2" stroke-dasharray="2 10" stroke-linecap="round" opacity="0.7" />' +
-          '<g fill="' + accent + '" opacity="0.38">' +
-          '  <circle cx="42" cy="42" r="9" /><circle cx="66" cy="34" r="5" />' +
-          '  <circle cx="758" cy="42" r="9" /><circle cx="734" cy="34" r="5" />' +
-          '  <circle cx="42" cy="408" r="8" /><circle cx="758" cy="408" r="8" />' +
-          '</g>';
-        break;
-
-      case 'woodblock':
-        frame =
-          '<rect x="12" y="12" width="776" height="426" rx="8" fill="none" stroke="' + accent + '" stroke-width="7" opacity="0.52" filter="url(#' + idPrefix + '-wood-grain)" />' +
-          '<rect x="22" y="22" width="756" height="406" rx="4" fill="none" stroke="' + INK_SOFT + '" stroke-width="1.6" opacity="0.45" />';
-        break;
-
-      case 'washi-ink':
-        frame =
-          '<rect x="18" y="18" width="764" height="414" rx="10" fill="none" stroke="' + accent + '" stroke-width="1.8" opacity="0.5" />' +
-          '<rect x="26" y="26" width="748" height="398" rx="6" fill="none" stroke="' + accent + '" stroke-width="1" opacity="0.35" />' +
-          // 柔和日系小印章
-          '<rect x="738" y="392" width="24" height="24" rx="4" fill="' + accent + '" opacity="0.42" />' +
-          '<rect x="742" y="396" width="16" height="16" rx="2" fill="none" stroke="#FFFDF8" stroke-width="1.2" opacity="0.75" />';
-        break;
-
-      case 'field-notes':
-        frame =
-          '<rect x="16" y="16" width="768" height="418" rx="12" fill="none" stroke="' + accent + '" stroke-width="2" opacity="0.55" />' +
-          '<rect x="23" y="23" width="754" height="404" rx="8" fill="none" stroke="' + accent + '" stroke-width="1" stroke-dasharray="6 4" opacity="0.48" />' +
-          '<path d="M36 46 Q46 32 60 36 Q52 50 36 46 Z" fill="' + accent + '" opacity="0.5" />' +
-          '<path d="M764 404 Q754 418 740 414 Q748 400 764 404 Z" fill="' + accent + '" opacity="0.5" />';
-        break;
-
-      case 'patchwork':
-        frame =
-          '<rect x="14" y="14" width="772" height="422" rx="18" fill="none" stroke="' + accent + '" stroke-width="3" stroke-dasharray="12 6" opacity="0.65" />' +
-          '<rect x="14" y="14" width="44" height="44" rx="8" fill="' + accent + '" opacity="0.22" />' +
-          '<rect x="742" y="14" width="44" height="44" rx="8" fill="' + accent + '" opacity="0.22" />' +
-          '<rect x="14" y="392" width="44" height="44" rx="8" fill="' + accent + '" opacity="0.22" />' +
-          '<rect x="742" y="392" width="44" height="44" rx="8" fill="' + accent + '" opacity="0.22" />';
-        break;
-
-      case 'vintage-arch':
-        frame =
-          '<path d="M24 430 V130 Q24 22 130 22 H670 Q776 22 776 130 V430 Z" fill="none" stroke="' + accent + '" stroke-width="2.4" opacity="0.6" />' +
-          '<path d="M32 422 V134 Q32 30 134 30 H666 Q768 30 768 134 V422 Z" fill="none" stroke="' + accent + '" stroke-width="1.1" opacity="0.45" />';
-        break;
-
-      case 'folk-corner':
-        frame =
-          '<rect x="16" y="16" width="768" height="418" rx="14" fill="none" stroke="' + accent + '" stroke-width="2" stroke-dasharray="4 6" opacity="0.6" />' +
-          '<g fill="' + accent + '" opacity="0.48">' +
-          '  <polygon points="36,26 44,36 36,46 28,36" />' +
-          '  <polygon points="764,26 772,36 764,46 756,36" />' +
-          '  <polygon points="36,404 44,414 36,424 28,414" />' +
-          '  <polygon points="764,404 772,414 764,424 756,414" />' +
-          '</g>';
-        break;
-
-      case 'watercolor-wash':
-        frame =
-          '<ellipse cx="70" cy="60" rx="95" ry="52" fill="' + accent + '" opacity="0.18" filter="url(#' + idPrefix + '-wc-wash)" />' +
-          '<ellipse cx="730" cy="390" rx="105" ry="56" fill="' + accent + '" opacity="0.18" filter="url(#' + idPrefix + '-wc-wash)" />' +
-          '<rect x="16" y="16" width="768" height="418" rx="22" fill="none" stroke="' + accent + '" stroke-width="1.8" opacity="0.45" />';
-        break;
-
-      case 'stamp-edge':
-      default:
-        frame =
-          '<rect x="14" y="14" width="772" height="422" rx="12" fill="none" stroke="' + accent + '" stroke-width="3.6" stroke-dasharray="8 8" opacity="0.58" />' +
-          '<rect x="24" y="24" width="752" height="402" rx="8" fill="none" stroke="' + INK_SOFT + '" stroke-width="1.2" opacity="0.4" />';
-        break;
-    }
-
+    // 乾淨不干擾主體的柔和繪本細內框＋極淡畫紙底色覆蓋（徹底移除橫切畫面的橢圓框、粗線框與雜亂角落裝飾）
     return (
       '<g class="svg-art-style-layer" data-style="' + st.id + '" pointer-events="none">' +
-      // 專屬畫紙低飽和色調覆蓋層
-      '<rect x="0" y="0" width="800" height="450" fill="' + tint + '" opacity="0.14" />' +
-      frame +
+      '<rect x="0" y="0" width="800" height="450" fill="' + tint + '" opacity="0.1" />' +
+      '<rect x="14" y="14" width="772" height="422" rx="18" fill="none" stroke="' + accent + '" stroke-width="1.8" opacity="0.42" />' +
       '</g>'
     );
   }
@@ -1909,60 +1701,42 @@
       var artStyle = getArtStyle(p.bookNumber || p.number || 1);
       var contentFilterAttr = getContentFilterAttr(artStyle, idPrefix);
 
-      // 依 5 種分鏡決定主角、道具與陰影位置
+      // 依 5 種分鏡決定主角與道具位置（道具落在自然地面高度 y≈298~320）
       var heroTransform = '';
       var propTransform = '';
-      var shadowCx = 400;
-      var shadowCy = 368;
-      var shadowRx = 110;
-      var shadowOpacity = 1;
 
       switch (layoutIdx) {
         case 0:
-          // 開場中景：主角左側，放大道具在右側
-          heroTransform = 'translate(220, 276) scale(0.96) translate(-400, -265)';
-          propTransform = 'translate(520, 272) scale(1.26) translate(-564, -275)';
-          shadowCx = 220;
-          shadowCy = 374;
-          shadowRx = 104;
+          // 開場中景：主角左側，道具自然落於右側地面
+          heroTransform = 'translate(240, 276) scale(0.96) translate(-400, -265)';
+          propTransform = 'translate(530, 312) scale(1.12) translate(-564, -275)';
           break;
         case 1:
-          // 行進探索：主角右側面向左，道具與風景在左側
+          // 行進探索：主角右側面向左，道具自然落於左側地面
           heroTransform = 'translate(545, 276) scale(-0.96, 0.96) translate(-400, -265)';
-          propTransform = 'translate(225, 278) scale(1.16) translate(-564, -275)';
-          shadowCx = 545;
-          shadowCy = 374;
-          shadowRx = 104;
+          propTransform = 'translate(230, 312) scale(1.08) translate(-564, -275)';
           break;
         case 2:
-          // 溫馨特寫：主角放大 1.25 倍居中偏下
-          heroTransform = 'translate(385, 296) scale(1.25) translate(-400, -265)';
-          propTransform = 'translate(572, 252) scale(1.12) translate(-564, -275)';
-          shadowCx = 385;
-          shadowCy = 412;
-          shadowRx = 132;
+          // 溫馨特寫：主角放大 1.2 倍居中偏下
+          heroTransform = 'translate(385, 294) scale(1.2) translate(-400, -265)';
+          propTransform = 'translate(580, 305) scale(1.04) translate(-564, -275)';
           break;
         case 3:
           // 開闊繪本遠景：主角縮小 0.78 倍漫步下方
-          heroTransform = 'translate(305, 324) scale(0.78) translate(-400, -265)';
-          propTransform = 'translate(485, 326) scale(0.84) translate(-564, -275)';
-          shadowCx = 305;
-          shadowCy = 398;
-          shadowRx = 82;
+          heroTransform = 'translate(305, 322) scale(0.78) translate(-400, -265)';
+          propTransform = 'translate(490, 320) scale(0.86) translate(-564, -275)';
           break;
         case 4:
         default:
           // 活潑對角構圖：主角中央偏左輕躍傾斜
-          heroTransform = 'translate(335, 250) rotate(-6) scale(0.98) translate(-400, -265)';
-          propTransform = 'translate(565, 212) rotate(8) scale(1.14) translate(-564, -275)';
-          shadowCx = 335;
-          shadowCy = 378;
-          shadowRx = 95;
-          shadowOpacity = 0.72;
+          heroTransform = 'translate(335, 260) rotate(-5) scale(0.96) translate(-400, -265)';
+          propTransform = 'translate(560, 298) rotate(5) scale(1.06) translate(-564, -275)';
           break;
       }
 
-      var propMarkup = prop && prop !== 'none'
+      // 避免 morning / sky 場景已有太陽時又重複畫出懸空黃圓球
+      var skipSunProp = prop === 'sun' && (scene === 'morning' || scene === 'sky');
+      var propMarkup = prop && prop !== 'none' && !skipSunProp
         ? '<g transform="' + propTransform + '">' + renderProp(prop, idPrefix) + '</g>'
         : '';
 
@@ -1971,9 +1745,10 @@
         buildDefs(idPrefix) +
         renderSceneBackground(scene, idPrefix, p.bg) +
         renderLayoutDecor(layoutIdx, idPrefix) +
-        '<ellipse cx="' + shadowCx + '" cy="' + shadowCy + '" rx="' + shadowRx + '" ry="20" fill="url(#' + idPrefix + '-ground-shadow)" opacity="' + shadowOpacity + '" />' +
         '<g' + contentFilterAttr + '>' +
         '  <g class="svg-hero-group" transform="' + heroTransform + '">' +
+        // 地面陰影直接綁定於主角群組底層，確保任何分鏡平移縮放皆緊貼腳底
+        '    <ellipse cx="400" cy="368" rx="68" ry="15" fill="url(#' + idPrefix + '-ground-shadow)" opacity="0.82" />' +
         renderHeroShape(hero, mood, idPrefix, {
           bookNumber: p.bookNumber || p.number || 1,
           pageIndex: p.pageIndex || 0,
@@ -1985,7 +1760,7 @@
         propMarkup +
         '</g>' +
         renderStoryEffects(p.text, idPrefix) +
-        // 25 種流派專屬畫紙底色、畫框與媒材裝飾層
+        // 乾淨柔和繪本細內框與極淡畫紙底色覆蓋
         renderStyleFrameScene(artStyle, idPrefix) +
         // 溫潤水彩紙張微顆粒覆蓋層
         '<rect x="0" y="0" width="800" height="450" fill="' + artStyle.paperTint + '" filter="url(#' + idPrefix + '-paper-grain)" pointer-events="none" />' +
@@ -1994,7 +1769,7 @@
     },
 
     /**
-     * 渲染書架封面用的精裝繪本立體流派徽章
+     * 渲染書架封面用的乾淨柔和繪本水彩圓徽章
      * @param {string} heroId
      * @param {Object} [book] - 可選書籍資訊 { number, category, bg, title }
      */
@@ -2003,6 +1778,8 @@
       var b = book || {};
       var badgeBg = b.bg || '#EFE7DA';
       var artStyle = getArtStyle(b.number || b.bookNumber || 1);
+      var accent = artStyle.accent || INK_SOFT;
+      var tint = artStyle.paperTint || '#FAF5E8';
       var contentFilterAttr = getContentFilterAttr(artStyle, idPrefix);
 
       return (
@@ -2013,18 +1790,11 @@
         '    <circle cx="400" cy="262" r="122" />' +
         '  </clipPath>' +
         '</defs>' +
-        // 依 25 種繪本流派繪製專屬封面媒材畫框與畫紙底色
-        renderStyleFrameCover(artStyle, idPrefix, badgeBg) +
-        // 下方手繪花葉小花環裝飾（融入流派點綴色）
-        '<g opacity="0.88">' +
-        '  <path d="M312 356 Q356 388 400 390 Q444 388 488 356" fill="none" stroke="#8FA986" stroke-width="2.5" stroke-linecap="round" />' +
-        '  <ellipse cx="332" cy="368" rx="10" ry="5" fill="#A5C09B" transform="rotate(24 332 368)" />' +
-        '  <ellipse cx="364" cy="382" rx="10" ry="5" fill="#B5CCA8" transform="rotate(10 364 382)" />' +
-        '  <ellipse cx="436" cy="382" rx="10" ry="5" fill="#B5CCA8" transform="rotate(-10 436 382)" />' +
-        '  <ellipse cx="468" cy="368" rx="10" ry="5" fill="#A5C09B" transform="rotate(-24 468 368)" />' +
-        '  <circle cx="400" cy="390" r="7" fill="' + artStyle.accent + '" />' +
-        '  <circle cx="400" cy="390" r="2.8" fill="#F3DC92" />' +
-        '</g>' +
+        // 乾淨柔和的水彩圓底＋微淡虛線圓環（移除壓線徽章與遮腳葉枝）
+        '<circle cx="400" cy="262" r="138" fill="' + badgeBg + '" opacity="0.38" filter="url(#' + idPrefix + '-wc-wash)" />' +
+        '<circle cx="400" cy="262" r="124" fill="' + tint + '" stroke="' + accent + '" stroke-width="2" opacity="0.96" />' +
+        '<circle cx="400" cy="262" r="118" fill="' + badgeBg + '" opacity="0.24" />' +
+        '<circle cx="400" cy="262" r="133" fill="none" stroke="' + accent + '" stroke-width="1.4" stroke-dasharray="5 6" opacity="0.48" />' +
         // 主角居中特寫（套用流派媒材濾鏡）
         '<g clip-path="url(#' + idPrefix + '-badge-clip)"' + contentFilterAttr + '>' +
         '  <g class="svg-hero-group" transform="translate(400, 272) scale(1.12) translate(-400, -260)">' +
@@ -2037,10 +1807,6 @@
         }) +
         '  </g>' +
         '</g>' +
-        // 角落對應分類小圖示與手繪點綴
-        renderCategoryCornerBadge(b.category) +
-        '<circle cx="286" cy="156" r="5" fill="' + artStyle.accent + '" opacity="0.72" />' +
-        '<circle cx="272" cy="174" r="3.5" fill="#E8B0A4" opacity="0.7" />' +
         '</svg>'
       );
     }

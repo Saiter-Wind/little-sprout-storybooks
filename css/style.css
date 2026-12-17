@@ -78,6 +78,15 @@ button:focus-visible,
   display: none !important;
 }
 
+ruby {
+  ruby-align: center;
+}
+
+rt {
+  font-size: 0.34em;
+  letter-spacing: -0.04em;
+}
+
 /* =========================================================
    書架首頁
    ========================================================= */
@@ -183,6 +192,7 @@ button:focus-visible,
   flex-direction: column;
   align-items: center;
   text-align: center;
+  height: 100%;
   background: var(--bg-card);
   border: 2px solid var(--border-soft);
   border-radius: var(--radius-xl);
@@ -257,11 +267,12 @@ button:focus-visible,
   font-size: 19px;
   font-weight: 700;
   color: var(--text-main);
-  line-height: 1.65;
+  line-height: 2.1;
 }
 
 .book-title ruby rt {
-  font-size: 0.45em;
+  font-size: 0.34em;
+  letter-spacing: -0.04em;
   color: var(--text-ruby);
 }
 
@@ -383,8 +394,10 @@ button:focus-visible,
 .stage-card {
   position: relative;
   width: 100%;
+  max-width: min(100%, 680px, calc(46vh * 16 / 9));
+  margin: 0 auto;
   aspect-ratio: 16 / 9;
-  max-height: min(44vh, 380px);
+  max-height: none;
   background: var(--bg-card);
   border: 3px solid var(--border-soft);
   border-radius: var(--radius-xl);
@@ -510,14 +523,15 @@ button:focus-visible,
 
 .story-text ruby {
   ruby-position: over;
+  ruby-align: center;
   margin: 0 2px;
 }
 
 .story-text rt {
-  font-size: 0.36em;
+  font-size: 0.34em;
   font-weight: 500;
   color: var(--text-ruby);
-  letter-spacing: 0;
+  letter-spacing: -0.04em;
 }
 
 .story-text .punct {
@@ -891,8 +905,9 @@ button:focus-visible,
   }
 
   .stage-card {
-    aspect-ratio: 4 / 3;
-    max-height: 320px;
+    aspect-ratio: 16 / 9;
+    max-width: 100%;
+    max-height: none;
   }
 
   .text-panel {
