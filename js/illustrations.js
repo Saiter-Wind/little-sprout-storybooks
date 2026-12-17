@@ -515,35 +515,46 @@
     }
     var t = String(text || '');
     if (mood === 'sleepy' || /晚安|睡|夢|棉被|枕頭|打哈欠|躺/.test(t)) return 'sleep_cozy';
-    if (/刷牙|洗手|洗臉|吃|喝|抱|捧|拿|泡泡|飯|點心|杯|碗|書/.test(t)) return 'hug_prop';
-    if (/跳|飛|耶|開心|太棒|成功|歡呼|拍手|哈哈|笑|舞|慶祝/.test(t)) return 'jump_cheer';
-    if (/找|躲|看|好奇|猜|探|哪裡|發現|秘密|聽|聞/.test(t)) return 'peek';
-    if (/走|跑|散步|去|出發|冒險|爬|逛|公園|森林|路/.test(t)) return 'walk';
-    if (/早安|你好|嗨|再見|掰掰|打招呼|揮手|歡迎|謝謝/.test(t)) return 'wave';
+    if (/刷牙|洗手|洗臉|吃|喝|抱|捧|拿|泡泡|飯|點心|杯|碗|書/.test(t)) {
+      return Math.random() < 0.75 ? 'hug_prop' : 'wave';
+    }
+    if (/跳|飛|耶|開心|太棒|成功|歡呼|拍手|哈哈|笑|舞|慶祝/.test(t)) {
+      return Math.random() < 0.78 ? 'jump_cheer' : 'wave';
+    }
+    if (/找|躲|看|好奇|猜|探|哪裡|發現|秘密|聽|聞/.test(t)) {
+      return Math.random() < 0.75 ? 'peek' : 'walk';
+    }
+    if (/走|跑|散步|去|出發|冒險|爬|逛|公園|森林|路/.test(t)) {
+      return Math.random() < 0.78 ? 'walk' : 'jump_cheer';
+    }
+    if (/早安|你好|嗨|再見|掰掰|打招呼|揮手|歡迎|謝謝/.test(t)) {
+      return 'wave';
+    }
 
-    var pIdx = Math.abs(parseInt(pageIndex, 10) || 0);
-    return poses[(pIdx + n) % poses.length];
+    // 無特定關鍵字時，柔和亂數抽選活潑姿勢（排除睡覺）
+    var activePoses = ['wave', 'jump_cheer', 'hug_prop', 'peek', 'walk'];
+    return activePoses[Math.floor(Math.random() * activePoses.length)];
   }
 
   /**
-   * 取得姿勢對應的身體微姿態 transform 與動態 class
+   * 取得姿勢對應的身體微姿態 transform 與專屬柔和動作動畫 class
    */
   function getPoseTransform(pose) {
     switch (pose) {
       case 'wave':
-        return { transform: 'rotate(-4 400 300)', cls: '' };
+        return { transform: 'rotate(-4 400 300)', cls: 'anim-wave-tilt' };
       case 'jump_cheer':
-        return { transform: 'translate(0, -10)', cls: 'fx-hop' };
+        return { transform: 'translate(0, -10)', cls: 'anim-bounce-joy' };
       case 'hug_prop':
-        return { transform: 'translate(0, 2)', cls: '' };
+        return { transform: 'translate(0, 2)', cls: 'anim-happy-wiggle' };
       case 'peek':
-        return { transform: 'rotate(6 400 300)', cls: '' };
+        return { transform: 'rotate(6 400 300)', cls: 'anim-peek-tilt' };
       case 'walk':
-        return { transform: 'rotate(-2 400 300) translate(0, -2)', cls: '' };
+        return { transform: 'rotate(-2 400 300) translate(0, -2)', cls: 'anim-stroll-glide' };
       case 'sleep_cozy':
-        return { transform: 'rotate(7 400 310) translate(0, 6)', cls: '' };
+        return { transform: 'rotate(7 400 310) translate(0, 6)', cls: 'anim-rock-gentle' };
       default:
-        return { transform: '', cls: '' };
+        return { transform: '', cls: 'anim-happy-wiggle' };
     }
   }
 
