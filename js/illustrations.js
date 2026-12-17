@@ -10,6 +10,46 @@
   var INK_SOFT = '#8A796B';
 
   /**
+   * 25 種經典繪本流派定義（全數採用低飽和柔和護眼色系）
+   */
+  var ART_STYLES = [
+    { id: 'classic-british-wc', name: '經典英倫淡彩', paperTint: '#FAF5E8', frameType: 'oval-vintage', filterId: 'wc-brush', accent: '#B99E82', strokeStyle: 'double' },
+    { id: 'torn-paper-collage', name: '手撕色紙拼貼', paperTint: '#F8F2E4', frameType: 'torn-collage', filterId: 'paper-shadow', accent: '#D49B82', strokeStyle: 'solid' },
+    { id: 'crayon-impasto', name: '童趣蠟筆厚塗', paperTint: '#FBF4E6', frameType: 'crayon-frame', filterId: 'crayon-grain', accent: '#D9A76C', strokeStyle: 'sketch' },
+    { id: 'oil-pastel-soft', name: '柔和粉蠟筆', paperTint: '#F7F0EA', frameType: 'chalk-soft', filterId: 'chalk-dust', accent: '#C99FA8', strokeStyle: 'dashed' },
+    { id: 'colored-pencil', name: '色鉛筆素描', paperTint: '#FAF7F0', frameType: 'pencil-sketch', filterId: 'crayon-grain', accent: '#99AE96', strokeStyle: 'sketch' },
+    { id: 'matte-gouache', name: '霧面水粉插畫', paperTint: '#F4EFE6', frameType: 'gouache-mat', filterId: 'wc-brush', accent: '#8EA8B8', strokeStyle: 'thick' },
+    { id: 'wool-felt-craft', name: '羊毛氈手作風', paperTint: '#F6EFE7', frameType: 'felt-stitch', filterId: 'felt-soft', accent: '#C88F83', strokeStyle: 'dashed' },
+    { id: 'nordic-minimal', name: '北歐極簡線條', paperTint: '#F7F8F6', frameType: 'minimal-clean', filterId: 'none', accent: '#8A9DA6', strokeStyle: 'solid' },
+    { id: 'fountain-pen-wash', name: '鋼筆淡彩留白', paperTint: '#FCFBF7', frameType: 'pen-margin', filterId: 'ink-bleed', accent: '#8B8278', strokeStyle: 'double' },
+    { id: 'golden-forest', name: '黃金森林繪本', paperTint: '#F7F1DF', frameType: 'botanical-border', filterId: 'wc-brush', accent: '#C6A667', strokeStyle: 'solid' },
+    { id: 'paper-cut-3d', name: '立體紙雕層次', paperTint: '#F5F2EC', frameType: 'paper-cut', filterId: 'paper-shadow', accent: '#A3B8A2', strokeStyle: 'solid' },
+    { id: 'bedside-lamp', name: '晚安暖燈繪本', paperTint: '#F5EBD9', frameType: 'lamp-glow', filterId: 'wc-wash', accent: '#D8B878', strokeStyle: 'dotted' },
+    { id: 'watercolor-dots', name: '圓點彩繪童書', paperTint: '#FAF6EE', frameType: 'dot-play', filterId: 'wc-brush', accent: '#D6A096', strokeStyle: 'dotted' },
+    { id: 'warm-woodblock', name: '溫潤木刻版畫', paperTint: '#F4EDE0', frameType: 'woodblock', filterId: 'wood-grain', accent: '#9E7F65', strokeStyle: 'thick' },
+    { id: 'washi-ink-wash', name: '和紙淡彩水墨', paperTint: '#F7F4EC', frameType: 'washi-ink', filterId: 'ink-bleed', accent: '#8FA39A', strokeStyle: 'double' },
+    { id: 'nature-field-notes', name: '自然觀察手札', paperTint: '#F6F3E7', frameType: 'field-notes', filterId: 'crayon-grain', accent: '#8EA885', strokeStyle: 'double' },
+    { id: 'fabric-patchwork', name: '拼布縫線繪本', paperTint: '#F8F0E8', frameType: 'patchwork', filterId: 'felt-soft', accent: '#C99D7A', strokeStyle: 'dashed' },
+    { id: 'vintage-storybook', name: '復古金邊童話', paperTint: '#F6EFE0', frameType: 'vintage-arch', filterId: 'wc-brush', accent: '#BFA373', strokeStyle: 'double' },
+    { id: 'soft-chalkboard', name: '粉彩柔霧童趣', paperTint: '#F2F0EC', frameType: 'chalk-soft', filterId: 'chalk-dust', accent: '#9EB0B8', strokeStyle: 'dashed' },
+    { id: 'botanical-press', name: '壓花植物圖鑑', paperTint: '#F5F4EB', frameType: 'botanical-border', filterId: 'paper-shadow', accent: '#96AD8E', strokeStyle: 'solid' },
+    { id: 'japanese-ehon', name: '日系溫柔繪本', paperTint: '#FAF6F0', frameType: 'washi-ink', filterId: 'wc-brush', accent: '#CFA39B', strokeStyle: 'solid' },
+    { id: 'french-album', name: '法式優雅畫冊', paperTint: '#F9F5F0', frameType: 'oval-vintage', filterId: 'none', accent: '#A59AB0', strokeStyle: 'double' },
+    { id: 'scandi-folk', name: '北歐民藝印花', paperTint: '#F4F2EA', frameType: 'folk-corner', filterId: 'wood-grain', accent: '#B88E7B', strokeStyle: 'dotted' },
+    { id: 'dreamy-wash', name: '夢幻水彩暈染', paperTint: '#F5F3F8', frameType: 'watercolor-wash', filterId: 'wc-wash', accent: '#B5A6C4', strokeStyle: 'solid' },
+    { id: 'collage-stamp', name: '印章版畫拼貼', paperTint: '#F8F3E8', frameType: 'stamp-edge', filterId: 'paper-shadow', accent: '#C29B78', strokeStyle: 'dashed' }
+  ];
+
+  /**
+   * 依書號取得對應的繪本流派物件（1~25 循環）
+   */
+  function getArtStyle(bookNumber) {
+    var n = Number(bookNumber) || 1;
+    var idx = (((Math.floor(n) - 1) % 25) + 25) % 25;
+    return ART_STYLES[idx];
+  }
+
+  /**
    * 水彩紙張紋理、手繪筆觸濾鏡與共用漸層定義
    */
   function buildDefs(idPrefix) {
@@ -24,11 +64,46 @@
       '<filter id="' + idPrefix + '-wc-wash" x="-15%" y="-15%" width="130%" height="130%">' +
       '  <feGaussianBlur stdDeviation="6" />' +
       '</filter>' +
+      // 蠟筆與色鉛筆手繪顆粒濾鏡
+      '<filter id="' + idPrefix + '-crayon-grain" x="-6%" y="-6%" width="112%" height="112%">' +
+      '  <feTurbulence type="fractalNoise" baseFrequency="0.08" numOctaves="3" result="cNoise" />' +
+      '  <feDisplacementMap in="SourceGraphic" in2="cNoise" scale="3.4" xChannelSelector="R" yChannelSelector="G" />' +
+      '</filter>' +
+      // 拼貼與紙雕柔和立體投影
+      '<filter id="' + idPrefix + '-paper-shadow" x="-10%" y="-10%" width="120%" height="120%">' +
+      '  <feDropShadow dx="2" dy="3" stdDeviation="2.5" flood-color="#7A6B5C" flood-opacity="0.22" />' +
+      '</filter>' +
+      // 羊毛氈與拼布柔軟絨毛感
+      '<filter id="' + idPrefix + '-felt-soft" x="-8%" y="-8%" width="116%" height="116%">' +
+      '  <feTurbulence type="fractalNoise" baseFrequency="0.12" numOctaves="2" result="fNoise" />' +
+      '  <feDisplacementMap in="SourceGraphic" in2="fNoise" scale="2.2" xChannelSelector="R" yChannelSelector="G" />' +
+      '</filter>' +
+      // 木刻版畫溫潤粗紋
+      '<filter id="' + idPrefix + '-wood-grain" x="-6%" y="-6%" width="112%" height="112%">' +
+      '  <feTurbulence type="fractalNoise" baseFrequency="0.04 0.14" numOctaves="2" result="wNoise" />' +
+      '  <feDisplacementMap in="SourceGraphic" in2="wNoise" scale="2.0" xChannelSelector="R" yChannelSelector="G" />' +
+      '</filter>' +
+      // 粉蠟筆柔霧質感
+      '<filter id="' + idPrefix + '-chalk-dust" x="-8%" y="-8%" width="116%" height="116%">' +
+      '  <feTurbulence type="fractalNoise" baseFrequency="0.18" numOctaves="2" result="chNoise" />' +
+      '  <feDisplacementMap in="SourceGraphic" in2="chNoise" scale="1.8" xChannelSelector="R" yChannelSelector="G" />' +
+      '</filter>' +
+      // 鋼筆與和紙淡墨滲色
+      '<filter id="' + idPrefix + '-ink-bleed" x="-6%" y="-6%" width="112%" height="112%">' +
+      '  <feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="2" result="iNoise" />' +
+      '  <feDisplacementMap in="SourceGraphic" in2="iNoise" scale="1.5" xChannelSelector="R" yChannelSelector="G" />' +
+      '</filter>' +
       // 溫暖水彩紙張微顆粒
       '<filter id="' + idPrefix + '-paper-grain" x="0%" y="0%" width="100%" height="100%">' +
       '  <feTurbulence type="fractalNoise" baseFrequency="0.65" numOctaves="2" result="grain" />' +
       '  <feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 0.035 0" />' +
       '</filter>' +
+      // 晚安暖燈柔光暈漸層
+      '<radialGradient id="' + idPrefix + '-lamp-vignette" cx="50%" cy="42%" r="62%">' +
+      '  <stop offset="0%" stop-color="#FFF5D9" stop-opacity="0.28" />' +
+      '  <stop offset="65%" stop-color="#F2D9A8" stop-opacity="0.08" />' +
+      '  <stop offset="100%" stop-color="#B89B72" stop-opacity="0.26" />' +
+      '</radialGradient>' +
       // 柔和陽光光暈漸層
       '<radialGradient id="' + idPrefix + '-sun-glow" cx="50%" cy="50%" r="50%">' +
       '  <stop offset="0%" stop-color="#FFF5D6" stop-opacity="0.95" />' +
@@ -1019,12 +1094,311 @@
     );
   }
 
+  /**
+   * 取得角色與道具群組的媒材濾鏡屬性（避免 wc-wash 高斯模糊過度影響角色辨識）
+   */
+  function getContentFilterAttr(artStyle, idPrefix) {
+    if (!artStyle || !artStyle.filterId || artStyle.filterId === 'none') {
+      return '';
+    }
+    if (artStyle.filterId === 'wc-wash') {
+      return ' filter="url(#' + idPrefix + '-wc-brush)"';
+    }
+    return ' filter="url(#' + idPrefix + '-' + artStyle.filterId + ')"';
+  }
+
+  /**
+   * 依流派渲染內頁場景（800x450）的專屬畫紙色調、媒材邊框與裝飾層
+   */
+  function renderStyleFrameScene(artStyle, idPrefix) {
+    var st = artStyle || ART_STYLES[0];
+    var accent = st.accent || INK_SOFT;
+    var tint = st.paperTint || '#FAF5E8';
+    var frame = '';
+
+    switch (st.frameType) {
+      case 'oval-vintage':
+        frame =
+          '<ellipse cx="400" cy="225" rx="372" ry="204" fill="none" stroke="' + accent + '" stroke-width="2.6" opacity="0.62" />' +
+          '<ellipse cx="400" cy="225" rx="362" ry="194" fill="none" stroke="' + accent + '" stroke-width="1.2" stroke-dasharray="4 4" opacity="0.52" />' +
+          '<circle cx="44" cy="40" r="6" fill="' + accent + '" opacity="0.35" />' +
+          '<circle cx="756" cy="40" r="6" fill="' + accent + '" opacity="0.35" />' +
+          '<circle cx="44" cy="410" r="6" fill="' + accent + '" opacity="0.35" />' +
+          '<circle cx="756" cy="410" r="6" fill="' + accent + '" opacity="0.35" />';
+        break;
+
+      case 'torn-collage':
+        frame =
+          '<polygon points="0,0 130,0 108,26 62,22 24,58 0,92" fill="' + accent + '" opacity="0.28" filter="url(#' + idPrefix + '-paper-shadow)" />' +
+          '<polygon points="800,0 675,0 698,28 746,24 776,66 800,94" fill="' + accent + '" opacity="0.24" filter="url(#' + idPrefix + '-paper-shadow)" />' +
+          '<polygon points="0,450 120,450 96,424 44,428 18,386 0,360" fill="' + accent + '" opacity="0.24" filter="url(#' + idPrefix + '-paper-shadow)" />' +
+          '<polygon points="800,450 670,450 704,422 752,428 778,388 800,358" fill="' + accent + '" opacity="0.28" filter="url(#' + idPrefix + '-paper-shadow)" />' +
+          '<path d="M18 22 L782 18 L786 432 L16 428 Z" fill="none" stroke="' + accent + '" stroke-width="2.2" opacity="0.45" />';
+        break;
+
+      case 'crayon-frame':
+        frame =
+          '<rect x="14" y="14" width="772" height="422" rx="20" fill="none" stroke="' + accent + '" stroke-width="4.5" opacity="0.58" filter="url(#' + idPrefix + '-crayon-grain)" />' +
+          '<rect x="22" y="22" width="756" height="406" rx="16" fill="none" stroke="' + INK_SOFT + '" stroke-width="1.6" stroke-dasharray="10 6" opacity="0.42" />';
+        break;
+
+      case 'chalk-soft':
+        frame =
+          '<rect x="16" y="16" width="768" height="418" rx="22" fill="none" stroke="' + accent + '" stroke-width="5" opacity="0.38" filter="url(#' + idPrefix + '-chalk-dust)" />' +
+          '<rect x="24" y="24" width="752" height="402" rx="18" fill="none" stroke="#FFFDF8" stroke-width="2" stroke-dasharray="6 8" opacity="0.65" />';
+        break;
+
+      case 'pencil-sketch':
+        frame =
+          '<rect x="16" y="16" width="768" height="418" rx="12" fill="none" stroke="' + accent + '" stroke-width="1.6" opacity="0.65" filter="url(#' + idPrefix + '-crayon-grain)" />' +
+          '<rect x="21" y="21" width="758" height="408" rx="10" fill="none" stroke="' + INK_SOFT + '" stroke-width="1" opacity="0.4" />' +
+          '<path d="M16 44 L44 16 M756 16 L784 44 M16 406 L44 434 M756 434 L784 406" stroke="' + accent + '" stroke-width="1.6" opacity="0.55" />';
+        break;
+
+      case 'gouache-mat':
+        frame =
+          '<rect x="10" y="10" width="780" height="430" rx="14" fill="none" stroke="' + accent + '" stroke-width="8" opacity="0.35" />' +
+          '<rect x="20" y="20" width="760" height="410" rx="10" fill="none" stroke="' + accent + '" stroke-width="1.8" opacity="0.55" />';
+        break;
+
+      case 'felt-stitch':
+        frame =
+          '<rect x="14" y="14" width="772" height="422" rx="24" fill="none" stroke="' + accent + '" stroke-width="3.2" stroke-dasharray="10 7" stroke-linecap="round" opacity="0.72" />' +
+          // 四角手作圓鈕扣
+          '<g opacity="0.78">' +
+          '  <circle cx="34" cy="34" r="10" fill="' + accent + '" /><circle cx="31" cy="34" r="1.5" fill="#FFFDF8" /><circle cx="37" cy="34" r="1.5" fill="#FFFDF8" />' +
+          '  <circle cx="766" cy="34" r="10" fill="' + accent + '" /><circle cx="763" cy="34" r="1.5" fill="#FFFDF8" /><circle cx="769" cy="34" r="1.5" fill="#FFFDF8" />' +
+          '  <circle cx="34" cy="416" r="10" fill="' + accent + '" /><circle cx="31" cy="416" r="1.5" fill="#FFFDF8" /><circle cx="37" cy="416" r="1.5" fill="#FFFDF8" />' +
+          '  <circle cx="766" cy="416" r="10" fill="' + accent + '" /><circle cx="763" cy="416" r="1.5" fill="#FFFDF8" /><circle cx="769" cy="416" r="1.5" fill="#FFFDF8" />' +
+          '</g>';
+        break;
+
+      case 'minimal-clean':
+        frame =
+          '<rect x="20" y="20" width="760" height="410" rx="6" fill="none" stroke="' + accent + '" stroke-width="1.4" opacity="0.5" />' +
+          '<line x1="20" y1="36" x2="54" y2="36" stroke="' + accent + '" stroke-width="2" opacity="0.55" />' +
+          '<line x1="746" y1="414" x2="780" y2="414" stroke="' + accent + '" stroke-width="2" opacity="0.55" />';
+        break;
+
+      case 'pen-margin':
+        frame =
+          '<rect x="22" y="18" width="756" height="414" rx="4" fill="none" stroke="' + accent + '" stroke-width="1.4" opacity="0.6" />' +
+          '<rect x="28" y="24" width="744" height="402" rx="2" fill="none" stroke="' + accent + '" stroke-width="0.9" opacity="0.45" />';
+        break;
+
+      case 'botanical-border':
+        frame =
+          '<rect x="16" y="16" width="768" height="418" rx="18" fill="none" stroke="' + accent + '" stroke-width="2" opacity="0.55" />' +
+          '<g fill="' + accent + '" opacity="0.52">' +
+          '  <ellipse cx="38" cy="36" rx="12" ry="5" transform="rotate(-35 38 36)" />' +
+          '  <ellipse cx="52" cy="48" rx="10" ry="4" transform="rotate(20 52 48)" />' +
+          '  <ellipse cx="762" cy="36" rx="12" ry="5" transform="rotate(35 762 36)" />' +
+          '  <ellipse cx="748" cy="48" rx="10" ry="4" transform="rotate(-20 748 48)" />' +
+          '  <ellipse cx="38" cy="414" rx="12" ry="5" transform="rotate(35 38 414)" />' +
+          '  <ellipse cx="762" cy="414" rx="12" ry="5" transform="rotate(-35 762 414)" />' +
+          '</g>';
+        break;
+
+      case 'paper-cut':
+        frame =
+          '<path d="M0 0 H800 V450 H0 Z M26 26 V424 H774 V26 Z" fill="' + tint + '" fill-rule="evenodd" opacity="0.72" filter="url(#' + idPrefix + '-paper-shadow)" />' +
+          '<rect x="26" y="26" width="748" height="398" rx="16" fill="none" stroke="' + accent + '" stroke-width="2.4" opacity="0.58" />';
+        break;
+
+      case 'lamp-glow':
+        frame =
+          '<rect x="0" y="0" width="800" height="450" fill="url(#' + idPrefix + '-lamp-vignette)" />' +
+          '<rect x="16" y="16" width="768" height="418" rx="22" fill="none" stroke="' + accent + '" stroke-width="2" stroke-dasharray="3 6" opacity="0.65" />';
+        break;
+
+      case 'dot-play':
+        frame =
+          '<rect x="16" y="16" width="768" height="418" rx="20" fill="none" stroke="' + accent + '" stroke-width="2.2" stroke-dasharray="2 10" stroke-linecap="round" opacity="0.7" />' +
+          '<g fill="' + accent + '" opacity="0.38">' +
+          '  <circle cx="42" cy="42" r="9" /><circle cx="66" cy="34" r="5" />' +
+          '  <circle cx="758" cy="42" r="9" /><circle cx="734" cy="34" r="5" />' +
+          '  <circle cx="42" cy="408" r="8" /><circle cx="758" cy="408" r="8" />' +
+          '</g>';
+        break;
+
+      case 'woodblock':
+        frame =
+          '<rect x="12" y="12" width="776" height="426" rx="8" fill="none" stroke="' + accent + '" stroke-width="7" opacity="0.52" filter="url(#' + idPrefix + '-wood-grain)" />' +
+          '<rect x="22" y="22" width="756" height="406" rx="4" fill="none" stroke="' + INK_SOFT + '" stroke-width="1.6" opacity="0.45" />';
+        break;
+
+      case 'washi-ink':
+        frame =
+          '<rect x="18" y="18" width="764" height="414" rx="10" fill="none" stroke="' + accent + '" stroke-width="1.8" opacity="0.5" />' +
+          '<rect x="26" y="26" width="748" height="398" rx="6" fill="none" stroke="' + accent + '" stroke-width="1" opacity="0.35" />' +
+          // 柔和日系小印章
+          '<rect x="738" y="392" width="24" height="24" rx="4" fill="' + accent + '" opacity="0.42" />' +
+          '<rect x="742" y="396" width="16" height="16" rx="2" fill="none" stroke="#FFFDF8" stroke-width="1.2" opacity="0.75" />';
+        break;
+
+      case 'field-notes':
+        frame =
+          '<rect x="16" y="16" width="768" height="418" rx="12" fill="none" stroke="' + accent + '" stroke-width="2" opacity="0.55" />' +
+          '<rect x="23" y="23" width="754" height="404" rx="8" fill="none" stroke="' + accent + '" stroke-width="1" stroke-dasharray="6 4" opacity="0.48" />' +
+          '<path d="M36 46 Q46 32 60 36 Q52 50 36 46 Z" fill="' + accent + '" opacity="0.5" />' +
+          '<path d="M764 404 Q754 418 740 414 Q748 400 764 404 Z" fill="' + accent + '" opacity="0.5" />';
+        break;
+
+      case 'patchwork':
+        frame =
+          '<rect x="14" y="14" width="772" height="422" rx="18" fill="none" stroke="' + accent + '" stroke-width="3" stroke-dasharray="12 6" opacity="0.65" />' +
+          '<rect x="14" y="14" width="44" height="44" rx="8" fill="' + accent + '" opacity="0.22" />' +
+          '<rect x="742" y="14" width="44" height="44" rx="8" fill="' + accent + '" opacity="0.22" />' +
+          '<rect x="14" y="392" width="44" height="44" rx="8" fill="' + accent + '" opacity="0.22" />' +
+          '<rect x="742" y="392" width="44" height="44" rx="8" fill="' + accent + '" opacity="0.22" />';
+        break;
+
+      case 'vintage-arch':
+        frame =
+          '<path d="M24 430 V130 Q24 22 130 22 H670 Q776 22 776 130 V430 Z" fill="none" stroke="' + accent + '" stroke-width="2.4" opacity="0.6" />' +
+          '<path d="M32 422 V134 Q32 30 134 30 H666 Q768 30 768 134 V422 Z" fill="none" stroke="' + accent + '" stroke-width="1.1" opacity="0.45" />';
+        break;
+
+      case 'folk-corner':
+        frame =
+          '<rect x="16" y="16" width="768" height="418" rx="14" fill="none" stroke="' + accent + '" stroke-width="2" stroke-dasharray="4 6" opacity="0.6" />' +
+          '<g fill="' + accent + '" opacity="0.48">' +
+          '  <polygon points="36,26 44,36 36,46 28,36" />' +
+          '  <polygon points="764,26 772,36 764,46 756,36" />' +
+          '  <polygon points="36,404 44,414 36,424 28,414" />' +
+          '  <polygon points="764,404 772,414 764,424 756,414" />' +
+          '</g>';
+        break;
+
+      case 'watercolor-wash':
+        frame =
+          '<ellipse cx="70" cy="60" rx="95" ry="52" fill="' + accent + '" opacity="0.18" filter="url(#' + idPrefix + '-wc-wash)" />' +
+          '<ellipse cx="730" cy="390" rx="105" ry="56" fill="' + accent + '" opacity="0.18" filter="url(#' + idPrefix + '-wc-wash)" />' +
+          '<rect x="16" y="16" width="768" height="418" rx="22" fill="none" stroke="' + accent + '" stroke-width="1.8" opacity="0.45" />';
+        break;
+
+      case 'stamp-edge':
+      default:
+        frame =
+          '<rect x="14" y="14" width="772" height="422" rx="12" fill="none" stroke="' + accent + '" stroke-width="3.6" stroke-dasharray="8 8" opacity="0.58" />' +
+          '<rect x="24" y="24" width="752" height="402" rx="8" fill="none" stroke="' + INK_SOFT + '" stroke-width="1.2" opacity="0.4" />';
+        break;
+    }
+
+    return (
+      '<g class="svg-art-style-layer" data-style="' + st.id + '" pointer-events="none">' +
+      // 專屬畫紙低飽和色調覆蓋層
+      '<rect x="0" y="0" width="800" height="450" fill="' + tint + '" opacity="0.14" />' +
+      frame +
+      '</g>'
+    );
+  }
+
+  /**
+   * 依流派渲染書架封面徽章（viewBox 220 100 360 320）的專屬媒材畫框與裝飾
+   */
+  function renderStyleFrameCover(artStyle, idPrefix, badgeBg) {
+    var st = artStyle || ART_STYLES[0];
+    var accent = st.accent || INK_SOFT;
+    var tint = st.paperTint || '#FAF5E8';
+
+    switch (st.frameType) {
+      case 'oval-vintage':
+        return (
+          '<ellipse cx="400" cy="262" rx="142" ry="128" fill="' + badgeBg + '" opacity="0.4" filter="url(#' + idPrefix + '-wc-wash)" />' +
+          '<ellipse cx="400" cy="262" rx="134" ry="122" fill="' + tint + '" stroke="' + accent + '" stroke-width="2.6" />' +
+          '<ellipse cx="400" cy="262" rx="124" ry="112" fill="none" stroke="' + accent + '" stroke-width="1.2" stroke-dasharray="4 4" opacity="0.65" />'
+        );
+
+      case 'torn-collage':
+        return (
+          '<rect x="272" y="138" width="256" height="248" rx="12" fill="' + accent + '" opacity="0.26" transform="rotate(-4 400 262)" filter="url(#' + idPrefix + '-paper-shadow)" />' +
+          '<rect x="276" y="142" width="248" height="240" rx="16" fill="' + tint + '" stroke="' + accent + '" stroke-width="2.4" filter="url(#' + idPrefix + '-paper-shadow)" />'
+        );
+
+      case 'felt-stitch':
+      case 'patchwork':
+        return (
+          '<rect x="270" y="134" width="260" height="256" rx="34" fill="' + tint + '" stroke="' + accent + '" stroke-width="3.2" stroke-dasharray="10 7" stroke-linecap="round" />' +
+          '<circle cx="294" cy="158" r="8" fill="' + accent + '" opacity="0.72" />' +
+          '<circle cx="506" cy="158" r="8" fill="' + accent + '" opacity="0.72" />'
+        );
+
+      case 'paper-cut':
+        return (
+          '<circle cx="400" cy="264" r="140" fill="' + accent + '" opacity="0.24" filter="url(#' + idPrefix + '-paper-shadow)" />' +
+          '<circle cx="400" cy="262" r="130" fill="' + tint + '" stroke="' + accent + '" stroke-width="2.6" filter="url(#' + idPrefix + '-paper-shadow)" />' +
+          '<circle cx="400" cy="262" r="118" fill="' + badgeBg + '" opacity="0.28" />'
+        );
+
+      case 'lamp-glow':
+        return (
+          '<circle cx="400" cy="262" r="148" fill="url(#' + idPrefix + '-sun-glow)" opacity="0.85" />' +
+          '<circle cx="400" cy="262" r="128" fill="' + tint + '" stroke="' + accent + '" stroke-width="2.4" stroke-dasharray="3 6" />'
+        );
+
+      case 'woodblock':
+      case 'gouache-mat':
+        return (
+          '<rect x="272" y="136" width="256" height="252" rx="18" fill="' + tint + '" stroke="' + accent + '" stroke-width="6" opacity="0.85" />' +
+          '<rect x="282" y="146" width="236" height="232" rx="12" fill="' + badgeBg + '" opacity="0.26" />'
+        );
+
+      case 'dot-play':
+        return (
+          '<circle cx="400" cy="262" r="136" fill="none" stroke="' + accent + '" stroke-width="3.2" stroke-dasharray="2 11" stroke-linecap="round" opacity="0.75" />' +
+          '<circle cx="400" cy="262" r="126" fill="' + tint + '" stroke="' + accent + '" stroke-width="1.8" />' +
+          '<circle cx="292" cy="364" r="9" fill="' + accent + '" opacity="0.45" />' +
+          '<circle cx="512" cy="356" r="7" fill="' + accent + '" opacity="0.45" />'
+        );
+
+      case 'vintage-arch':
+        return (
+          '<path d="M276 384 V230 Q276 132 400 132 Q524 132 524 230 V384 Z" fill="' + tint + '" stroke="' + accent + '" stroke-width="2.6" />' +
+          '<path d="M286 376 V234 Q286 144 400 144 Q514 144 514 234 V376 Z" fill="none" stroke="' + accent + '" stroke-width="1.2" opacity="0.55" />'
+        );
+
+      case 'minimal-clean':
+      case 'pen-margin':
+      case 'washi-ink':
+        return (
+          '<rect x="276" y="138" width="248" height="248" rx="10" fill="' + tint + '" stroke="' + accent + '" stroke-width="1.8" />' +
+          '<rect x="284" y="146" width="232" height="232" rx="6" fill="none" stroke="' + accent + '" stroke-width="1" opacity="0.5" />'
+        );
+
+      case 'crayon-frame':
+      case 'chalk-soft':
+      case 'pencil-sketch':
+      case 'field-notes':
+      case 'botanical-border':
+      case 'folk-corner':
+      case 'watercolor-wash':
+      case 'stamp-edge':
+      default:
+        return (
+          '<circle cx="400" cy="264" r="144" fill="' + badgeBg + '" opacity="0.45" filter="url(#' + idPrefix + '-wc-wash)" />' +
+          '<circle cx="400" cy="262" r="128" fill="' + tint + '" stroke="' + accent + '" stroke-width="2.6" filter="url(#' + idPrefix + '-wc-brush)" />' +
+          '<circle cx="400" cy="262" r="120" fill="' + badgeBg + '" opacity="0.3" />' +
+          '<circle cx="400" cy="262" r="136" fill="none" stroke="' + accent + '" stroke-width="1.8" stroke-dasharray="6 6" opacity="0.62" />'
+        );
+    }
+  }
+
   var uidCounter = 0;
 
   var StoryIllustrations = {
+    ART_STYLES: ART_STYLES,
+
     /**
-     * 渲染完整互動水彩插畫場景（支援 5 種繪本分鏡構圖、自訂底色與劇情特效層）
-     * @param {Object} sceneData - { hero, scene, prop, mood, bg, pageIndex, totalPages, text, category, style }
+     * 依書號取得對應的繪本流派物件（1~25 循環）
+     * @param {number|string} bookNumber
+     * @returns {Object}
+     */
+    getArtStyle: getArtStyle,
+
+    /**
+     * 渲染完整互動水彩插畫場景（支援 25 種繪本流派、5 種分鏡構圖、自訂底色與劇情特效層）
+     * @param {Object} sceneData - { hero, scene, prop, mood, bg, pageIndex, totalPages, text, category, style, bookNumber }
      */
     renderScene: function (sceneData) {
       var p = sceneData || {};
@@ -1034,6 +1408,8 @@
       var mood = p.mood || 'happy';
       var prop = p.prop || 'none';
       var layoutIdx = Math.abs(parseInt(p.pageIndex, 10) || 0) % 5;
+      var artStyle = getArtStyle(p.bookNumber || p.number || 1);
+      var contentFilterAttr = getContentFilterAttr(artStyle, idPrefix);
 
       // 依 5 種分鏡決定主角、道具與陰影位置
       var heroTransform = '';
@@ -1093,68 +1469,68 @@
         : '';
 
       return (
-        '<svg viewBox="0 0 800 450" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="故事水彩插畫">' +
+        '<svg viewBox="0 0 800 450" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="故事插畫（' + artStyle.name + '）">' +
         buildDefs(idPrefix) +
         renderSceneBackground(scene, idPrefix, p.bg) +
         renderLayoutDecor(layoutIdx, idPrefix) +
         '<ellipse cx="' + shadowCx + '" cy="' + shadowCy + '" rx="' + shadowRx + '" ry="20" fill="url(#' + idPrefix + '-ground-shadow)" opacity="' + shadowOpacity + '" />' +
-        '<g class="svg-hero-group" transform="' + heroTransform + '">' +
+        '<g' + contentFilterAttr + '>' +
+        '  <g class="svg-hero-group" transform="' + heroTransform + '">' +
         renderHeroShape(hero, mood, idPrefix) +
-        '</g>' +
+        '  </g>' +
         propMarkup +
+        '</g>' +
         renderStoryEffects(p.text, idPrefix) +
-        // 手繪繪本內頁柔和畫框
-        '<rect x="14" y="14" width="772" height="422" rx="18" fill="none" stroke="' + INK_SOFT + '" stroke-width="1.6" stroke-opacity="0.28" pointer-events="none" />' +
+        // 25 種流派專屬畫紙底色、畫框與媒材裝飾層
+        renderStyleFrameScene(artStyle, idPrefix) +
         // 溫潤水彩紙張微顆粒覆蓋層
-        '<rect x="0" y="0" width="800" height="450" fill="#FFFDF8" filter="url(#' + idPrefix + '-paper-grain)" pointer-events="none" />' +
+        '<rect x="0" y="0" width="800" height="450" fill="' + artStyle.paperTint + '" filter="url(#' + idPrefix + '-paper-grain)" pointer-events="none" />' +
         '</svg>'
       );
     },
 
     /**
-     * 渲染書架封面用的精裝繪本立體圓形水彩徽章
+     * 渲染書架封面用的精裝繪本立體流派徽章
      * @param {string} heroId
-     * @param {Object} [book] - 可選書籍資訊 { category, bg, title }
+     * @param {Object} [book] - 可選書籍資訊 { number, category, bg, title }
      */
     renderCoverHero: function (heroId, book) {
       var idPrefix = 'cv' + (++uidCounter);
       var b = book || {};
       var badgeBg = b.bg || '#EFE7DA';
+      var artStyle = getArtStyle(b.number || b.bookNumber || 1);
+      var contentFilterAttr = getContentFilterAttr(artStyle, idPrefix);
 
       return (
         '<svg viewBox="220 100 360 320" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
         buildDefs(idPrefix) +
         '<defs>' +
         '  <clipPath id="' + idPrefix + '-badge-clip">' +
-        '    <circle cx="400" cy="262" r="126" />' +
+        '    <circle cx="400" cy="262" r="122" />' +
         '  </clipPath>' +
         '</defs>' +
-        // 底層雙層水彩暈染圓底
-        '<circle cx="400" cy="264" r="144" fill="' + badgeBg + '" opacity="0.45" filter="url(#' + idPrefix + '-wc-wash)" />' +
-        '<circle cx="400" cy="262" r="128" fill="#FFFDF8" stroke="' + INK_SOFT + '" stroke-width="2.2" filter="url(#' + idPrefix + '-wc-brush)" />' +
-        '<circle cx="400" cy="262" r="120" fill="' + badgeBg + '" opacity="0.32" />' +
-        // 手繪虛線圓環裝飾
-        '<circle cx="400" cy="262" r="136" fill="none" stroke="' + INK_SOFT + '" stroke-width="1.6" stroke-dasharray="5 7" opacity="0.58" />' +
-        // 下方手繪花葉小花環裝飾
+        // 依 25 種繪本流派繪製專屬封面媒材畫框與畫紙底色
+        renderStyleFrameCover(artStyle, idPrefix, badgeBg) +
+        // 下方手繪花葉小花環裝飾（融入流派點綴色）
         '<g opacity="0.88">' +
         '  <path d="M312 356 Q356 388 400 390 Q444 388 488 356" fill="none" stroke="#8FA986" stroke-width="2.5" stroke-linecap="round" />' +
         '  <ellipse cx="332" cy="368" rx="10" ry="5" fill="#A5C09B" transform="rotate(24 332 368)" />' +
         '  <ellipse cx="364" cy="382" rx="10" ry="5" fill="#B5CCA8" transform="rotate(10 364 382)" />' +
         '  <ellipse cx="436" cy="382" rx="10" ry="5" fill="#B5CCA8" transform="rotate(-10 436 382)" />' +
         '  <ellipse cx="468" cy="368" rx="10" ry="5" fill="#A5C09B" transform="rotate(-24 468 368)" />' +
-        '  <circle cx="400" cy="390" r="7" fill="#EBB8B0" />' +
+        '  <circle cx="400" cy="390" r="7" fill="' + artStyle.accent + '" />' +
         '  <circle cx="400" cy="390" r="2.8" fill="#F3DC92" />' +
         '</g>' +
-        // 主角居中特寫（較大比例）
-        '<g clip-path="url(#' + idPrefix + '-badge-clip)">' +
+        // 主角居中特寫（套用流派媒材濾鏡）
+        '<g clip-path="url(#' + idPrefix + '-badge-clip)"' + contentFilterAttr + '>' +
         '  <g class="svg-hero-group" transform="translate(400, 272) scale(1.12) translate(-400, -260)">' +
         renderHeroShape(heroId || 'bear', 'happy', idPrefix) +
         '  </g>' +
         '</g>' +
         // 角落對應分類小圖示與手繪點綴
         renderCategoryCornerBadge(b.category) +
-        '<circle cx="286" cy="156" r="5" fill="#F2D88F" opacity="0.8" />' +
-        '<circle cx="272" cy="174" r="3.5" fill="#E8B0A4" opacity="0.75" />' +
+        '<circle cx="286" cy="156" r="5" fill="' + artStyle.accent + '" opacity="0.72" />' +
+        '<circle cx="272" cy="174" r="3.5" fill="#E8B0A4" opacity="0.7" />' +
         '</svg>'
       );
     }

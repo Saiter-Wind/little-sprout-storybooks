@@ -140,6 +140,16 @@
           : '共 ' + total + ' 頁';
 
         var authorMeta = [book.author, book.style].filter(Boolean).join(' · ');
+        var artStyle =
+          global.StoryIllustrations && typeof global.StoryIllustrations.getArtStyle === 'function'
+            ? global.StoryIllustrations.getArtStyle(book.number)
+            : null;
+        var artStyleName =
+          artStyle && typeof artStyle === 'object'
+            ? artStyle.name || artStyle.label || ''
+            : typeof artStyle === 'string'
+            ? artStyle
+            : '';
 
         return (
           '<button type="button" class="book-card" data-book-id="' + escapeHtml(book.id) + '">' +
@@ -148,6 +158,7 @@
           (prog.finished ? '<span class="book-star-badge">⭐ 已讀完</span>' : '') +
           '  </div>' +
           '  <span class="book-category-tag">' + escapeHtml(book.category || '') + '</span>' +
+          (artStyleName ? '  <span class="book-art-tag">🎨 ' + escapeHtml(artStyleName) + '</span>' : '') +
           '  <h2 class="book-title">' + titleHtml + '</h2>' +
           (authorMeta ? '  <div class="book-category-tag">' + escapeHtml(authorMeta) + '</div>' : '') +
           '  <div class="book-progress-text">' + statusText + '</div>' +
@@ -234,7 +245,8 @@
       totalPages: total,
       text: getPagePlainText(page),
       category: book.category || '',
-      style: book.style || ''
+      style: book.style || '',
+      bookNumber: book.number || 1
     };
     if (global.StoryIllustrations) {
       els.illustrationStage.innerHTML = global.StoryIllustrations.renderScene(sceneData);
