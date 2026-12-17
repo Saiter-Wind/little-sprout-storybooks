@@ -461,15 +461,483 @@
   }
 
   /**
-   * 繪製 20 種可愛水彩手繪主角（基準座標中心約 400, 265）
+   * 判斷是否為支援手繪四肢與服飾的直立動物主角
    */
-  function renderHeroShape(heroId, mood, idPrefix) {
+  function isLimbAnimalHero(heroId) {
+    return (
+      heroId !== 'train' &&
+      heroId !== 'bus' &&
+      heroId !== 'car' &&
+      heroId !== 'cloud' &&
+      heroId !== 'star' &&
+      heroId !== 'whale' &&
+      heroId !== 'bee' &&
+      heroId !== 'turtle'
+    );
+  }
+
+  /**
+   * 判斷是否為交通工具主角
+   */
+  function isVehicleHero(heroId) {
+    return heroId === 'train' || heroId === 'bus' || heroId === 'car';
+  }
+
+  /**
+   * 依書號取得主角毛色濾鏡與體型微變化（打破同一模子感）
+   */
+  function getHeroVariation(bookNumber) {
+    var palettes = [
+      { hue: 0, sat: 1.00, bri: 1.00, sx: 1.00, sy: 1.00 },
+      { hue: 12, sat: 0.86, bri: 1.05, sx: 1.05, sy: 0.96 },
+      { hue: -18, sat: 1.06, bri: 1.03, sx: 0.95, sy: 1.05 },
+      { hue: 24, sat: 0.74, bri: 1.04, sx: 1.03, sy: 0.98 },
+      { hue: -10, sat: 1.10, bri: 0.94, sx: 0.97, sy: 1.03 },
+      { hue: 18, sat: 0.90, bri: 1.06, sx: 1.06, sy: 0.95 },
+      { hue: -26, sat: 0.88, bri: 1.02, sx: 0.96, sy: 1.04 },
+      { hue: 30, sat: 0.82, bri: 1.01, sx: 1.02, sy: 0.97 },
+      { hue: -6, sat: 1.12, bri: 1.04, sx: 0.94, sy: 1.06 },
+      { hue: 8, sat: 0.94, bri: 0.95, sx: 1.04, sy: 0.99 }
+    ];
+    var n = Math.abs(parseInt(bookNumber, 10) || 1);
+    return palettes[(n - 1) % palettes.length];
+  }
+
+  /**
+   * 依劇情文字、頁碼與情緒自動決定 6 種動態姿勢
+   */
+  function detectHeroPose(text, pageIndex, mood, bookNumber, isCover) {
+    var poses = ['wave', 'jump_cheer', 'hug_prop', 'peek', 'walk', 'sleep_cozy'];
+    var n = Math.abs(parseInt(bookNumber, 10) || 1);
+    if (isCover) {
+      var coverPoses = ['wave', 'jump_cheer', 'peek', 'hug_prop', 'walk'];
+      return coverPoses[(n - 1) % coverPoses.length];
+    }
+    var t = String(text || '');
+    if (mood === 'sleepy' || /晚安|睡|夢|棉被|枕頭|打哈欠|躺/.test(t)) return 'sleep_cozy';
+    if (/刷牙|洗手|洗臉|吃|喝|抱|捧|拿|泡泡|飯|點心|杯|碗|書/.test(t)) return 'hug_prop';
+    if (/跳|飛|耶|開心|太棒|成功|歡呼|拍手|哈哈|笑|舞|慶祝/.test(t)) return 'jump_cheer';
+    if (/找|躲|看|好奇|猜|探|哪裡|發現|秘密|聽|聞/.test(t)) return 'peek';
+    if (/走|跑|散步|去|出發|冒險|爬|逛|公園|森林|路/.test(t)) return 'walk';
+    if (/早安|你好|嗨|再見|掰掰|打招呼|揮手|歡迎|謝謝/.test(t)) return 'wave';
+
+    var pIdx = Math.abs(parseInt(pageIndex, 10) || 0);
+    return poses[(pIdx + n) % poses.length];
+  }
+
+  /**
+   * 取得姿勢對應的身體微姿態 transform 與動態 class
+   */
+  function getPoseTransform(pose) {
+    switch (pose) {
+      case 'wave':
+        return { transform: 'rotate(-4 400 300)', cls: '' };
+      case 'jump_cheer':
+        return { transform: 'translate(0, -10)', cls: 'fx-hop' };
+      case 'hug_prop':
+        return { transform: 'translate(0, 2)', cls: '' };
+      case 'peek':
+        return { transform: 'rotate(6 400 300)', cls: '' };
+      case 'walk':
+        return { transform: 'rotate(-2 400 300) translate(0, -2)', cls: '' };
+      case 'sleep_cozy':
+        return { transform: 'rotate(7 400 310) translate(0, 6)', cls: '' };
+      default:
+        return { transform: '', cls: '' };
+    }
+  }
+
+  /**
+   * 取得各動物主角對應的四肢毛色
+   */
+  function getHeroLimbColor(heroId) {
+    var map = {
+      bunny: { main: '#F4EDE4', pad: '#EBC7C0' },
+      duck: { main: '#F3DF99', pad: '#E5A572' },
+      cat: { main: '#E6C5A8', pad: '#F3DFCE' },
+      puppy: { main: '#DFC3A5', pad: '#B99679' },
+      elephant: { main: '#C4D3DD', pad: '#E4ECF2' },
+      frog: { main: '#B3CFA5', pad: '#E3EEDB' },
+      owl: { main: '#C4AD98', pad: '#E0A96D' },
+      panda: { main: '#68635E', pad: '#D8D2CA' },
+      fox: { main: '#DC9B74', pad: '#FAF3E8' },
+      squirrel: { main: '#C99A78', pad: '#EFE0D0' },
+      chick: { main: '#F6E3A1', pad: '#E5A26C' },
+      bear: { main: '#CFAF92', pad: '#EDE0D1' }
+    };
+    return map[heroId] || map.bear;
+  }
+
+  /**
+   * 繪製 6 種動態肢體姿勢（可愛手繪小手臂與小腳丫；交通工具則加上車輪轉動與煙囪飄煙）
+   */
+  function renderHeroLimbs(heroId, pose, idPrefix) {
+    var s = 'stroke="' + INK + '" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"';
+    var f = 'filter="url(#' + idPrefix + '-wc-brush)"';
+
+    if (isVehicleHero(heroId)) {
+      var wheelAngle = pose === 'walk' ? 25 : pose === 'jump_cheer' ? 45 : pose === 'wave' ? -20 : 12;
+      var puffOpacity = pose === 'sleep_cozy' ? 0.35 : 0.78;
+      var wheelLeftX = heroId === 'bus' ? 346 : 352;
+      var wheelRightX = heroId === 'bus' ? 454 : 448;
+      var wheelY = heroId === 'car' ? 332 : 336;
+      return (
+        '<g class="hero-vehicle-fx" ' + f + '>' +
+        // 柔和飄煙小雲團
+        '<g opacity="' + puffOpacity + '">' +
+        '  <circle cx="332" cy="164" r="11" fill="#FFFDF8" stroke="' + INK_SOFT + '" stroke-width="1.8" />' +
+        '  <circle cx="316" cy="146" r="15" fill="#FFFDF8" stroke="' + INK_SOFT + '" stroke-width="1.6" />' +
+        (pose === 'jump_cheer' || pose === 'walk'
+          ? '  <circle cx="295" cy="130" r="10" fill="#FFFDF8" stroke="' + INK_SOFT + '" stroke-width="1.4" />'
+          : '') +
+        '</g>' +
+        // 車輪輻條轉動變化
+        '<g stroke="#EFE8DC" stroke-width="2.6" stroke-linecap="round">' +
+        '  <g transform="rotate(' + wheelAngle + ' ' + wheelLeftX + ' ' + wheelY + ')">' +
+        '    <line x1="' + (wheelLeftX - 10) + '" y1="' + wheelY + '" x2="' + (wheelLeftX + 10) + '" y2="' + wheelY + '" />' +
+        '    <line x1="' + wheelLeftX + '" y1="' + (wheelY - 10) + '" x2="' + wheelLeftX + '" y2="' + (wheelY + 10) + '" />' +
+        '  </g>' +
+        '  <g transform="rotate(' + (wheelAngle + 15) + ' ' + wheelRightX + ' ' + wheelY + ')">' +
+        '    <line x1="' + (wheelRightX - 10) + '" y1="' + wheelY + '" x2="' + (wheelRightX + 10) + '" y2="' + wheelY + '" />' +
+        '    <line x1="' + wheelRightX + '" y1="' + (wheelY - 10) + '" x2="' + wheelRightX + '" y2="' + (wheelY + 10) + '" />' +
+        '  </g>' +
+        '</g>' +
+        '</g>'
+      );
+    }
+
+    if (!isLimbAnimalHero(heroId)) {
+      // 雲朵、星星、鯨魚、蜜蜂、烏龜加上柔和動態小點綴
+      if (pose === 'jump_cheer' || pose === 'wave') {
+        return (
+          '<g opacity="0.72" stroke="#E5B97A" stroke-width="2.4" stroke-linecap="round">' +
+          '  <line x1="316" y1="212" x2="306" y2="202" /><line x1="484" y1="212" x2="494" y2="202" />' +
+          '</g>'
+        );
+      }
+      return '';
+    }
+
+    var c = getHeroLimbColor(heroId);
+    var arms = '';
+    var feet = '';
+
+    switch (pose) {
+      case 'wave':
+        // 右手高舉揮動、左手自然擺放
+        arms =
+          '<ellipse cx="342" cy="306" rx="14" ry="25" fill="' + c.main + '" ' + s + ' transform="rotate(20 342 306)" />' +
+          '<ellipse cx="462" cy="248" rx="14" ry="27" fill="' + c.main + '" ' + s + ' transform="rotate(34 462 248)" />' +
+          '<path d="M482 224 Q492 232 486 244" fill="none" stroke="' + INK_SOFT + '" stroke-width="2.2" stroke-linecap="round" opacity="0.7" />';
+        feet =
+          '<ellipse cx="372" cy="362" rx="18" ry="12" fill="' + c.main + '" ' + s + ' />' +
+          '<ellipse cx="372" cy="363" rx="8" ry="5" fill="' + c.pad + '" />' +
+          '<ellipse cx="428" cy="362" rx="18" ry="12" fill="' + c.main + '" ' + s + ' />' +
+          '<ellipse cx="428" cy="363" rx="8" ry="5" fill="' + c.pad + '" />';
+        break;
+
+      case 'jump_cheer':
+        // 雙手高舉張開、雙腳微抬
+        arms =
+          '<ellipse cx="338" cy="248" rx="14" ry="27" fill="' + c.main + '" ' + s + ' transform="rotate(-36 338 248)" />' +
+          '<ellipse cx="462" cy="248" rx="14" ry="27" fill="' + c.main + '" ' + s + ' transform="rotate(36 462 248)" />';
+        feet =
+          '<ellipse cx="364" cy="356" rx="17" ry="11" fill="' + c.main + '" ' + s + ' transform="rotate(-18 364 356)" />' +
+          '<ellipse cx="436" cy="356" rx="17" ry="11" fill="' + c.main + '" ' + s + ' transform="rotate(18 436 356)" />';
+        break;
+
+      case 'hug_prop':
+        // 雙手舉到胸前微彎
+        arms =
+          '<ellipse cx="364" cy="304" rx="14" ry="24" fill="' + c.main + '" ' + s + ' transform="rotate(-34 364 304)" />' +
+          '<ellipse cx="436" cy="304" rx="14" ry="24" fill="' + c.main + '" ' + s + ' transform="rotate(34 436 304)" />';
+        feet =
+          '<ellipse cx="374" cy="362" rx="18" ry="12" fill="' + c.main + '" ' + s + ' />' +
+          '<ellipse cx="426" cy="362" rx="18" ry="12" fill="' + c.main + '" ' + s + ' />';
+        break;
+
+      case 'peek':
+        // 一手舉在臉旁俏皮張望、一手叉腰
+        arms =
+          '<ellipse cx="344" cy="308" rx="14" ry="23" fill="' + c.main + '" ' + s + ' transform="rotate(28 344 308)" />' +
+          '<ellipse cx="454" cy="244" rx="13" ry="24" fill="' + c.main + '" ' + s + ' transform="rotate(-18 454 244)" />';
+        feet =
+          '<ellipse cx="372" cy="362" rx="18" ry="12" fill="' + c.main + '" ' + s + ' transform="rotate(-6 372 362)" />' +
+          '<ellipse cx="428" cy="360" rx="18" ry="12" fill="' + c.main + '" ' + s + ' transform="rotate(8 428 360)" />';
+        break;
+
+      case 'walk':
+        // 一前一後擺手＋雙腳一高一低邁步
+        arms =
+          '<ellipse cx="342" cy="288" rx="14" ry="25" fill="' + c.main + '" ' + s + ' transform="rotate(36 342 288)" />' +
+          '<ellipse cx="458" cy="316" rx="14" ry="25" fill="' + c.main + '" ' + s + ' transform="rotate(-28 458 316)" />';
+        feet =
+          '<ellipse cx="368" cy="352" rx="18" ry="12" fill="' + c.main + '" ' + s + ' transform="rotate(-16 368 352)" />' +
+          '<ellipse cx="430" cy="365" rx="18" ry="12" fill="' + c.main + '" ' + s + ' transform="rotate(10 430 365)" />';
+        break;
+
+      case 'sleep_cozy':
+        // 雙手抱著溫柔小枕頭/小被子
+        arms =
+          '<rect x="358" y="294" width="84" height="44" rx="18" fill="#E8D7E4" stroke="' + INK + '" stroke-width="2.6" />' +
+          '<path d="M372 316 Q400 326 428 316" fill="none" stroke="#FFFDF8" stroke-width="2.4" stroke-dasharray="4 4" opacity="0.8" />' +
+          '<circle cx="400" cy="312" r="4.5" fill="#F4DF98" />' +
+          '<ellipse cx="358" cy="314" rx="13" ry="20" fill="' + c.main + '" ' + s + ' transform="rotate(-24 358 314)" />' +
+          '<ellipse cx="442" cy="314" rx="13" ry="20" fill="' + c.main + '" ' + s + ' transform="rotate(24 442 314)" />';
+        feet =
+          '<ellipse cx="376" cy="360" rx="16" ry="11" fill="' + c.main + '" ' + s + ' transform="rotate(10 376 360)" />' +
+          '<ellipse cx="424" cy="360" rx="16" ry="11" fill="' + c.main + '" ' + s + ' transform="rotate(-10 424 360)" />';
+        break;
+
+      default:
+        break;
+    }
+
+    return '<g class="hero-limbs" ' + f + '>' + feet + arms + '</g>';
+  }
+
+  /**
+   * 繪製 12 種手繪繪本穿搭與配件（頭飾 y≈172 + 身體服飾 y≈295–350）
+   */
+  function renderHeroOutfit(heroId, bookNumber, text, category, idPrefix) {
+    var s = 'stroke="' + INK + '" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"';
+    var f = 'filter="url(#' + idPrefix + '-wc-brush)"';
+    var n = Math.abs(parseInt(bookNumber, 10) || 1);
+    var t = String(text || '');
+    var cat = String(category || '');
+
+    // 決定頭飾 (0~11) 與身體服飾 (0~11)，劇情關鍵字優先，其餘依書號變化
+    var hatIdx = (n - 1) % 12;
+    var clothIdx = ((n - 1) * 5 + 2) % 12;
+
+    if (/晚安|睡|夢|月亮|星星/.test(t) || /睡前/.test(cat)) {
+      hatIdx = 1; // 條紋睡帽
+      clothIdx = 4; // 星星睡衣
+    } else if (/雨|傘|水窪/.test(t)) {
+      hatIdx = 4; // 柔黃雨帽
+      clothIdx = 9; // 柔橘披風
+    } else if (/花|花園|春天|草地/.test(t)) {
+      hatIdx = 2; // 小花花環
+      clothIdx = 2; // 小碎花圍裙
+    } else if (/生日|派對|慶祝|蛋糕/.test(t)) {
+      hatIdx = 7; // 小小派對皇冠
+      clothIdx = 5; // 蝴蝶領結
+    } else if (/冒險|森林|野餐|公園/.test(t)) {
+      hatIdx = 0; // 編織草帽
+      clothIdx = 6; // 探險小背包
+    }
+
+    // 交通工具與特殊形體僅加輕巧頭頂點綴，不套身體服飾
+    if (!isLimbAnimalHero(heroId)) {
+      var topY = isVehicleHero(heroId) ? 196 : 194;
+      if (hatIdx % 3 === 0) {
+        return (
+          '<g class="hero-outfit" ' + f + '>' +
+          '<path d="M382 ' + topY + ' Q400 ' + (topY - 22) + ' 418 ' + topY + ' Z" fill="#F2D78B" ' + s + ' />' +
+          '<circle cx="400" cy="' + (topY - 14) + '" r="4" fill="#E8A598" />' +
+          '</g>'
+        );
+      }
+      if (hatIdx % 3 === 1) {
+        return (
+          '<g class="hero-outfit" ' + f + '>' +
+          '<ellipse cx="388" cy="' + topY + '" rx="12" ry="7" fill="#EBB8B0" ' + s + ' transform="rotate(-18 388 ' + topY + ')" />' +
+          '<ellipse cx="412" cy="' + topY + '" rx="12" ry="7" fill="#EBB8B0" ' + s + ' transform="rotate(18 412 ' + topY + ')" />' +
+          '<circle cx="400" cy="' + topY + '" r="5" fill="#F2D88F" ' + s + ' />' +
+          '</g>'
+        );
+      }
+      return (
+        '<g class="hero-outfit" ' + f + '>' +
+        '<ellipse cx="390" cy="' + (topY - 2) + '" rx="11" ry="6" fill="#A9C49B" ' + s + ' transform="rotate(-24 390 ' + (topY - 2) + ')" />' +
+        '<ellipse cx="410" cy="' + (topY - 2) + '" rx="11" ry="6" fill="#B8D0AA" ' + s + ' transform="rotate(24 410 ' + (topY - 2) + ')" />' +
+        '</g>'
+      );
+    }
+
+    // 依動物頭頂高度微調頭飾 y 座標（基準 y≈172）
+    var hy = heroId === 'chick' ? 214 : heroId === 'owl' ? 196 : 172;
+    var hat = '';
+
+    switch (hatIdx) {
+      case 0: // 編織草帽
+        hat =
+          '<ellipse cx="400" cy="' + (hy + 6) + '" rx="52" ry="12" fill="#EBD7A8" ' + s + ' />' +
+          '<path d="M366 ' + (hy + 4) + ' Q400 ' + (hy - 32) + ' 434 ' + (hy + 4) + ' Z" fill="#F2E2B8" ' + s + ' />' +
+          '<path d="M369 ' + (hy + 1) + ' Q400 ' + (hy + 8) + ' 431 ' + (hy + 1) + '" fill="none" stroke="#D99B8C" stroke-width="5" />';
+        break;
+      case 1: // 條紋睡帽
+        hat =
+          '<path d="M364 ' + (hy + 8) + ' Q398 ' + (hy - 42) + ' 448 ' + (hy - 12) + ' Q422 ' + (hy - 2) + ' 434 ' + (hy + 8) + ' Z" fill="#BDD2E0" ' + s + ' />' +
+          '<path d="M376 ' + (hy - 6) + ' Q400 ' + (hy - 14) + ' 426 ' + (hy - 6) + '" fill="none" stroke="#FFFDF8" stroke-width="4" />' +
+          '<circle cx="450" cy="' + (hy - 10) + '" r="8" fill="#FFFDF8" ' + s + ' />';
+        break;
+      case 2: // 小花花環
+        hat =
+          '<path d="M360 ' + (hy + 6) + ' Q400 ' + (hy - 4) + ' 440 ' + (hy + 6) + '" fill="none" stroke="#99B68E" stroke-width="5" stroke-linecap="round" />' +
+          '<circle cx="374" cy="' + (hy + 2) + '" r="8" fill="#EBB8B0" ' + s + ' /><circle cx="374" cy="' + (hy + 2) + '" r="3" fill="#F4DF98" />' +
+          '<circle cx="400" cy="' + (hy - 2) + '" r="9" fill="#F4DF98" ' + s + ' /><circle cx="400" cy="' + (hy - 2) + '" r="3.5" fill="#E5A27C" />' +
+          '<circle cx="426" cy="' + (hy + 2) + '" r="8" fill="#D9C2E0" ' + s + ' /><circle cx="426" cy="' + (hy + 2) + '" r="3" fill="#F4DF98" />';
+        break;
+      case 3: // 柔和蝴蝶結
+        hat =
+          '<ellipse cx="384" cy="' + hy + '" rx="16" ry="10" fill="#E8B0A4" ' + s + ' transform="rotate(-18 384 ' + hy + ')" />' +
+          '<ellipse cx="416" cy="' + hy + '" rx="16" ry="10" fill="#E8B0A4" ' + s + ' transform="rotate(18 416 ' + hy + ')" />' +
+          '<circle cx="400" cy="' + hy + '" r="6.5" fill="#F2D2C8" ' + s + ' />';
+        break;
+      case 4: // 柔黃雨帽
+        hat =
+          '<path d="M352 ' + (hy + 10) + ' Q400 ' + (hy - 32) + ' 448 ' + (hy + 10) + ' Q400 ' + (hy + 18) + ' 352 ' + (hy + 10) + ' Z" fill="#F3DC8E" ' + s + ' />' +
+          '<path d="M366 ' + (hy + 6) + ' Q400 ' + (hy - 2) + ' 434 ' + (hy + 6) + '" fill="none" stroke="#E5B97A" stroke-width="3" />';
+        break;
+      case 5: // 運動頭帶
+        hat =
+          '<path d="M356 ' + (hy + 14) + ' Q400 ' + (hy + 4) + ' 444 ' + (hy + 14) + '" fill="none" stroke="#9EC2B5" stroke-width="11" stroke-linecap="round" />' +
+          '<path d="M360 ' + (hy + 14) + ' Q400 ' + (hy + 4) + ' 440 ' + (hy + 14) + '" fill="none" stroke="#FFFDF8" stroke-width="2.6" stroke-dasharray="6 6" />';
+        break;
+      case 6: // 毛線針織帽
+        hat =
+          '<path d="M364 ' + (hy + 10) + ' Q400 ' + (hy - 34) + ' 436 ' + (hy + 10) + ' Z" fill="#D9A394" ' + s + ' />' +
+          '<rect x="360" y="' + (hy + 4) + '" width="80" height="12" rx="6" fill="#E8C2B5" ' + s + ' />' +
+          '<circle cx="400" cy="' + (hy - 18) + '" r="9" fill="#FFFDF8" ' + s + ' />';
+        break;
+      case 7: // 小小派對皇冠
+        hat =
+          '<polygon points="376,' + (hy + 8) + ' 372,' + (hy - 14) + ' 388,' + (hy - 2) + ' 400,' + (hy - 20) + ' 412,' + (hy - 2) + ' 428,' + (hy - 14) + ' 424,' + (hy + 8) + '" fill="#F2D78B" ' + s + ' />' +
+          '<circle cx="400" cy="' + (hy - 21) + '" r="4" fill="#E8A598" />';
+        break;
+      case 8: // 葉子小帽
+        hat =
+          '<ellipse cx="388" cy="' + (hy + 2) + '" rx="18" ry="9" fill="#A5C09B" ' + s + ' transform="rotate(-22 388 ' + (hy + 2) + ')" />' +
+          '<ellipse cx="412" cy="' + (hy + 2) + '" rx="18" ry="9" fill="#B6CEAA" ' + s + ' transform="rotate(22 412 ' + (hy + 2) + ')" />' +
+          '<circle cx="400" cy="' + (hy + 4) + '" r="5" fill="#E2A48D" ' + s + ' />';
+        break;
+      case 9: // 畫家貝雷帽
+        hat =
+          '<ellipse cx="400" cy="' + (hy + 2) + '" rx="42" ry="15" fill="#C9928E" ' + s + ' transform="rotate(-6 400 ' + (hy + 2) + ')" />' +
+          '<path d="M400 ' + (hy - 12) + ' Q403 ' + (hy - 20) + ' 408 ' + (hy - 18) + '" fill="none" stroke="' + INK + '" stroke-width="3" stroke-linecap="round" />';
+        break;
+      case 10: // 探險小遮陽帽
+        hat =
+          '<path d="M366 ' + (hy + 8) + ' Q400 ' + (hy - 24) + ' 434 ' + (hy + 8) + ' Z" fill="#B5C7A8" ' + s + ' />' +
+          '<path d="M362 ' + (hy + 8) + ' Q406 ' + (hy + 18) + ' 446 ' + (hy + 6) + '" fill="none" stroke="' + INK + '" stroke-width="3.5" stroke-linecap="round" />';
+        break;
+      case 11:
+      default: // 星星雙髮飾
+        hat =
+          '<polygon points="376,' + (hy - 8) + ' 380,' + (hy + 1) + ' 389,' + (hy + 2) + ' 382,' + (hy + 8) + ' 384,' + (hy + 16) + ' 376,' + (hy + 11) + ' 368,' + (hy + 16) + ' 370,' + (hy + 8) + ' 363,' + (hy + 2) + ' 372,' + (hy + 1) + '" fill="#F4DF98" ' + s + ' />' +
+          '<circle cx="426" cy="' + (hy + 4) + '" r="6" fill="#EBB8B0" ' + s + ' />';
+        break;
+    }
+
+    // 身體服飾（基準 y≈295–350）
+    var cloth = '';
+    switch (clothIdx) {
+      case 0: // 點點小圍巾
+        cloth =
+          '<path d="M358 282 Q400 298 442 282 Q444 298 400 308 Q356 298 358 282 Z" fill="#E5A89C" ' + s + ' />' +
+          '<rect x="412" y="294" width="16" height="34" rx="6" fill="#E5A89C" ' + s + ' transform="rotate(-10 420 310)" />' +
+          '<circle cx="380" cy="294" r="3" fill="#FFFDF8" opacity="0.85" />' +
+          '<circle cx="400" cy="298" r="3" fill="#FFFDF8" opacity="0.85" />' +
+          '<circle cx="420" cy="312" r="2.8" fill="#FFFDF8" opacity="0.85" />';
+        break;
+      case 1: // 可愛吊帶褲
+        cloth =
+          '<path d="M354 316 Q400 326 446 316 L440 352 Q400 362 360 352 Z" fill="#A9C1D4" ' + s + ' />' +
+          '<line x1="376" y1="286" x2="376" y2="320" stroke="#93AFC6" stroke-width="8" stroke-linecap="round" />' +
+          '<line x1="424" y1="286" x2="424" y2="320" stroke="#93AFC6" stroke-width="8" stroke-linecap="round" />' +
+          '<circle cx="376" cy="322" r="4" fill="#F4DF98" stroke="' + INK + '" stroke-width="1.6" />' +
+          '<circle cx="424" cy="322" r="4" fill="#F4DF98" stroke="' + INK + '" stroke-width="1.6" />' +
+          '<rect x="388" y="328" width="24" height="16" rx="5" fill="#BDD2E0" stroke="' + INK_SOFT + '" stroke-width="1.8" />';
+        break;
+      case 2: // 小碎花圍裙
+        cloth =
+          '<path d="M372 292 H428 L438 348 Q400 358 362 348 Z" fill="#FAF4E8" ' + s + ' />' +
+          '<circle cx="388" cy="322" r="5" fill="#EBB8B0" /><circle cx="388" cy="322" r="2" fill="#F4DF98" />' +
+          '<circle cx="412" cy="332" r="5" fill="#C9D8C2" /><circle cx="412" cy="332" r="2" fill="#F4DF98" />';
+        break;
+      case 3: // 格紋小斗篷
+        cloth =
+          '<path d="M356 286 Q400 296 444 286 L454 328 Q400 340 346 328 Z" fill="#E6CFAF" ' + s + ' />' +
+          '<path d="M362 308 Q400 318 438 308" fill="none" stroke="#C9A882" stroke-width="2.5" stroke-dasharray="5 5" />' +
+          '<circle cx="400" cy="296" r="5" fill="#D99B8C" ' + s + ' />';
+        break;
+      case 4: // 星星睡衣
+        cloth =
+          '<path d="M358 292 Q400 302 442 292 L444 344 Q400 354 356 344 Z" fill="#C9D6E4" ' + s + ' />' +
+          '<circle cx="382" cy="318" r="4" fill="#F4DF98" /><circle cx="416" cy="316" r="3.5" fill="#F4DF98" />' +
+          '<circle cx="400" cy="334" r="4" fill="#FFFDF8" />';
+        break;
+      case 5: // 蝴蝶領結
+        cloth =
+          '<ellipse cx="388" cy="288" rx="13" ry="8" fill="#D99B8C" ' + s + ' transform="rotate(-12 388 288)" />' +
+          '<ellipse cx="412" cy="288" rx="13" ry="8" fill="#D99B8C" ' + s + ' transform="rotate(12 412 288)" />' +
+          '<circle cx="400" cy="288" r="5.5" fill="#F2D78B" ' + s + ' />' +
+          '<circle cx="400" cy="312" r="3.5" fill="' + INK_SOFT + '" /><circle cx="400" cy="328" r="3.5" fill="' + INK_SOFT + '" />';
+        break;
+      case 6: // 探險小背包背帶
+        cloth =
+          '<path d="M372 284 Q366 318 370 346" fill="none" stroke="#B69474" stroke-width="9" stroke-linecap="round" />' +
+          '<path d="M428 284 Q434 318 430 346" fill="none" stroke="#B69474" stroke-width="9" stroke-linecap="round" />' +
+          '<line x1="370" y1="312" x2="430" y2="312" stroke="#D9A76C" stroke-width="6" stroke-linecap="round" />' +
+          '<rect x="394" y="306" width="12" height="12" rx="3" fill="#F2D78B" ' + s + ' />';
+        break;
+      case 7: // 條紋小毛衣
+        cloth =
+          '<path d="M356 292 Q400 302 444 292 L446 340 Q400 350 354 340 Z" fill="#E8C6A8" ' + s + ' />' +
+          '<path d="M358 310 Q400 318 442 310" fill="none" stroke="#FFFDF8" stroke-width="5" />' +
+          '<path d="M356 326 Q400 334 444 326" fill="none" stroke="#C99678" stroke-width="4" />';
+        break;
+      case 8: // 荷葉邊小領子
+        cloth =
+          '<path d="M362 286 Q374 304 386 294 Q400 310 414 294 Q426 304 438 286 Q400 296 362 286 Z" fill="#FFFDF8" ' + s + ' />' +
+          '<circle cx="400" cy="296" r="4" fill="#E8A598" />';
+        break;
+      case 9: // 柔橘披風
+        cloth =
+          '<path d="M360 286 Q400 296 440 286 L452 336 Q400 348 348 336 Z" fill="#E2A88C" ' + s + ' />' +
+          '<circle cx="400" cy="292" r="5" fill="#F4DF98" ' + s + ' />';
+        break;
+      case 10: // 園丁背心
+        cloth =
+          '<path d="M362 290 H392 V344 H360 Z" fill="#B5CCA8" ' + s + ' />' +
+          '<path d="M408 290 H438 L440 344 H408 Z" fill="#B5CCA8" ' + s + ' />' +
+          '<ellipse cx="424" cy="312" rx="6" ry="10" fill="#89A87E" transform="rotate(18 424 312)" />';
+        break;
+      case 11:
+      default: // 雲朵小圍兜
+        cloth =
+          '<path d="M368 286 Q400 294 432 286 Q436 322 400 326 Q364 322 368 286 Z" fill="#F4DCE0" ' + s + ' />' +
+          '<ellipse cx="400" cy="308" rx="14" ry="7" fill="#FFFDF8" />';
+        break;
+    }
+
+    return '<g class="hero-outfit" ' + f + '>' + cloth + hat + '</g>';
+  }
+
+  /**
+   * 繪製 20 種可愛水彩手繪主角（基準座標中心約 400, 265）
+   * 支援毛色／體型微變化、6 種動態肢體姿勢與 12 種手繪繪本穿搭
+   */
+  function renderHeroShape(heroId, mood, idPrefix, options) {
+    var opts = options || {};
+    var bookNumber = opts.bookNumber || 1;
+    var pageIndex = opts.pageIndex || 0;
+    var text = opts.text || '';
+    var category = opts.category || '';
+    var isCover = !!opts.isCover;
+
+    var variation = getHeroVariation(bookNumber);
+    var pose = detectHeroPose(text, pageIndex, mood, bookNumber, isCover);
+    var poseMeta = getPoseTransform(pose);
+
     var s = 'stroke="' + INK + '" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"';
     var f = 'filter="url(#' + idPrefix + '-wc-brush)"';
+    var bodyMarkup = '';
 
     switch (heroId) {
       case 'bunny':
-        return (
+        bodyMarkup =
           '<g ' + f + '>' +
           '<ellipse cx="372" cy="146" rx="16" ry="52" fill="#F4EDE4" ' + s + ' />' +
           '<ellipse cx="372" cy="150" rx="8" ry="34" fill="#EBC7C0" />' +
@@ -480,11 +948,11 @@
           '<circle cx="400" cy="232" r="56" fill="#F4EDE4" ' + s + ' />' +
           '</g>' +
           renderFace(mood, 400, 230, idPrefix) +
-          '<ellipse cx="400" cy="238" rx="5" ry="3.5" fill="#D99B8C" />'
-        );
+          '<ellipse cx="400" cy="238" rx="5" ry="3.5" fill="#D99B8C" />';
+        break;
 
       case 'duck':
-        return (
+        bodyMarkup =
           '<g ' + f + '>' +
           '<ellipse cx="400" cy="308" rx="64" ry="52" fill="#F3DF99" ' + s + ' />' +
           '<ellipse cx="350" cy="305" rx="22" ry="30" fill="#EBD282" ' + s + ' />' +
@@ -492,11 +960,11 @@
           '<circle cx="400" cy="224" r="52" fill="#F3DF99" ' + s + ' />' +
           '<ellipse cx="400" cy="242" rx="18" ry="10" fill="#E5A572" ' + s + ' />' +
           '</g>' +
-          renderFace(mood, 400, 218, idPrefix)
-        );
+          renderFace(mood, 400, 218, idPrefix);
+        break;
 
       case 'cat':
-        return (
+        bodyMarkup =
           '<g ' + f + '>' +
           '<polygon points="350,210 364,162 392,192" fill="#E6C5A8" ' + s + ' />' +
           '<polygon points="450,210 436,162 408,192" fill="#E6C5A8" ' + s + ' />' +
@@ -508,11 +976,11 @@
           '<g stroke="' + INK_SOFT + '" stroke-width="2" stroke-linecap="round">' +
           '<line x1="340" y1="234" x2="362" y2="237" /><line x1="340" y1="244" x2="362" y2="244" />' +
           '<line x1="460" y1="234" x2="438" y2="237" /><line x1="460" y1="244" x2="438" y2="244" />' +
-          '</g>'
-        );
+          '</g>';
+        break;
 
       case 'puppy':
-        return (
+        bodyMarkup =
           '<g ' + f + '>' +
           '<ellipse cx="342" cy="238" rx="18" ry="38" fill="#B99679" ' + s + ' />' +
           '<ellipse cx="458" cy="238" rx="18" ry="38" fill="#B99679" ' + s + ' />' +
@@ -521,11 +989,11 @@
           '<ellipse cx="400" cy="242" rx="18" ry="13" fill="#F8EFE4" />' +
           '<ellipse cx="400" cy="236" rx="7" ry="5" fill="' + INK + '" />' +
           '</g>' +
-          renderFace(mood, 400, 222, idPrefix)
-        );
+          renderFace(mood, 400, 222, idPrefix);
+        break;
 
       case 'elephant':
-        return (
+        bodyMarkup =
           '<g ' + f + '>' +
           '<ellipse cx="330" cy="236" rx="34" ry="44" fill="#B9C9D4" ' + s + ' />' +
           '<ellipse cx="470" cy="236" rx="34" ry="44" fill="#B9C9D4" ' + s + ' />' +
@@ -534,11 +1002,11 @@
           '<path d="M400 242 Q402 284 426 278" fill="none" stroke="#B9C9D4" stroke-width="18" stroke-linecap="round" />' +
           '<path d="M400 242 Q402 284 426 278" fill="none" stroke="' + INK + '" stroke-width="3" stroke-linecap="round" />' +
           '</g>' +
-          renderFace(mood, 400, 220, idPrefix)
-        );
+          renderFace(mood, 400, 220, idPrefix);
+        break;
 
       case 'frog':
-        return (
+        bodyMarkup =
           '<g ' + f + '>' +
           '<circle cx="366" cy="186" r="22" fill="#B3CFA5" ' + s + ' />' +
           '<circle cx="434" cy="186" r="22" fill="#B3CFA5" ' + s + ' />' +
@@ -546,11 +1014,11 @@
           '<ellipse cx="400" cy="318" rx="38" ry="28" fill="#E3EEDB" />' +
           '<ellipse cx="400" cy="238" rx="62" ry="46" fill="#B3CFA5" ' + s + ' />' +
           '</g>' +
-          renderFace(mood, 400, 232, idPrefix)
-        );
+          renderFace(mood, 400, 232, idPrefix);
+        break;
 
       case 'owl':
-        return (
+        bodyMarkup =
           '<g ' + f + '>' +
           '<ellipse cx="400" cy="280" rx="64" ry="76" fill="#C4AD98" ' + s + ' />' +
           '<ellipse cx="400" cy="306" rx="40" ry="42" fill="#EFE4D6" />' +
@@ -558,11 +1026,11 @@
           '<circle cx="422" cy="234" r="22" fill="#FAF4EC" ' + s + ' />' +
           '<polygon points="392,248 408,248 400,262" fill="#E0A96D" ' + s + ' />' +
           '</g>' +
-          renderFace(mood, 400, 234, idPrefix)
-        );
+          renderFace(mood, 400, 234, idPrefix);
+        break;
 
       case 'panda':
-        return (
+        bodyMarkup =
           '<g ' + f + '>' +
           '<circle cx="354" cy="184" r="19" fill="#68635E" ' + s + ' />' +
           '<circle cx="446" cy="184" r="19" fill="#68635E" ' + s + ' />' +
@@ -571,11 +1039,11 @@
           '<ellipse cx="380" cy="228" rx="15" ry="12" fill="#68635E" opacity="0.85" />' +
           '<ellipse cx="420" cy="228" rx="15" ry="12" fill="#68635E" opacity="0.85" />' +
           '</g>' +
-          renderFace(mood, 400, 228, idPrefix)
-        );
+          renderFace(mood, 400, 228, idPrefix);
+        break;
 
       case 'fox':
-        return (
+        bodyMarkup =
           '<g ' + f + '>' +
           '<polygon points="348,210 364,158 394,194" fill="#DC9B74" ' + s + ' />' +
           '<polygon points="452,210 436,158 406,194" fill="#DC9B74" ' + s + ' />' +
@@ -584,11 +1052,11 @@
           '<ellipse cx="400" cy="232" rx="58" ry="50" fill="#DC9B74" ' + s + ' />' +
           '<path d="M350 245 Q400 282 450 245 Q425 276 400 276 Q375 276 350 245 Z" fill="#FAF3E8" />' +
           '</g>' +
-          renderFace(mood, 400, 228, idPrefix)
-        );
+          renderFace(mood, 400, 228, idPrefix);
+        break;
 
       case 'turtle':
-        return (
+        bodyMarkup =
           '<g ' + f + '>' +
           '<ellipse cx="385" cy="296" rx="68" ry="48" fill="#9FB897" ' + s + ' />' +
           '<path d="M342 296 Q385 268 428 296" fill="none" stroke="' + INK_SOFT + '" stroke-width="2.5" />' +
@@ -596,11 +1064,11 @@
           '<ellipse cx="348" cy="340" rx="16" ry="11" fill="#C4D7B7" ' + s + ' />' +
           '<ellipse cx="422" cy="340" rx="16" ry="11" fill="#C4D7B7" ' + s + ' />' +
           '</g>' +
-          renderFace(mood, 462, 256, idPrefix)
-        );
+          renderFace(mood, 462, 256, idPrefix);
+        break;
 
       case 'squirrel':
-        return (
+        bodyMarkup =
           '<g ' + f + '>' +
           '<path d="M442 332 Q515 290 486 206 Q466 176 440 206 Q462 246 436 296 Z" fill="#C99A78" ' + s + ' />' +
           '<circle cx="366" cy="184" r="15" fill="#C99A78" ' + s + ' />' +
@@ -608,54 +1076,54 @@
           '<ellipse cx="398" cy="312" rx="48" ry="48" fill="#C99A78" ' + s + ' />' +
           '<circle cx="398" cy="232" r="50" fill="#C99A78" ' + s + ' />' +
           '</g>' +
-          renderFace(mood, 398, 230, idPrefix)
-        );
+          renderFace(mood, 398, 230, idPrefix);
+        break;
 
       case 'chick':
-        return (
+        bodyMarkup =
           '<g ' + f + '>' +
           '<circle cx="400" cy="284" r="64" fill="#F6E3A1" ' + s + ' />' +
           '<ellipse cx="336" cy="286" rx="16" ry="24" fill="#EED484" ' + s + ' />' +
           '<ellipse cx="464" cy="286" rx="16" ry="24" fill="#EED484" ' + s + ' />' +
           '<polygon points="392,286 408,286 400,298" fill="#E5A26C" ' + s + ' />' +
           '</g>' +
-          renderFace(mood, 400, 266, idPrefix)
-        );
+          renderFace(mood, 400, 266, idPrefix);
+        break;
 
       case 'whale':
-        return (
+        bodyMarkup =
           '<g ' + f + '>' +
           '<path d="M312 280 Q320 206 410 210 Q486 214 494 276 Q496 326 410 330 Q320 332 312 280 Z" fill="#A9C6D9" ' + s + ' />' +
           '<path d="M330 302 Q405 326 476 300 Q456 328 405 330 Q350 330 330 302 Z" fill="#E8F1F6" />' +
           '<path d="M400 208 Q396 172 376 168 M400 208 Q404 172 424 168" fill="none" stroke="#99BFD4" stroke-width="5" stroke-linecap="round" />' +
           '</g>' +
-          renderFace(mood, 386, 268, idPrefix)
-        );
+          renderFace(mood, 386, 268, idPrefix);
+        break;
 
       case 'bee':
-        return (
+        bodyMarkup =
           '<g ' + f + '>' +
           '<ellipse cx="372" cy="212" rx="28" ry="18" fill="#F4F8FA" fill-opacity="0.85" ' + s + ' />' +
           '<ellipse cx="428" cy="212" rx="28" ry="18" fill="#F4F8FA" fill-opacity="0.85" ' + s + ' />' +
           '<ellipse cx="400" cy="276" rx="64" ry="50" fill="#F3DC8E" ' + s + ' />' +
           '<path d="M372 228 L372 324 M418 228 L418 324" stroke="#7A6552" stroke-width="10" opacity="0.7" />' +
           '</g>' +
-          renderFace(mood, 400, 272, idPrefix)
-        );
+          renderFace(mood, 400, 272, idPrefix);
+        break;
 
       case 'cloud':
-        return (
+        bodyMarkup =
           '<g ' + f + '>' +
           '<circle cx="348" cy="272" r="44" fill="#FFFDF8" ' + s + ' />' +
           '<circle cx="452" cy="272" r="44" fill="#FFFDF8" ' + s + ' />' +
           '<circle cx="400" cy="242" r="56" fill="#FFFDF8" ' + s + ' />' +
           '<rect x="342" y="264" width="116" height="52" fill="#FFFDF8" />' +
           '</g>' +
-          renderFace(mood, 400, 266, idPrefix)
-        );
+          renderFace(mood, 400, 266, idPrefix);
+        break;
 
       case 'train':
-        return (
+        bodyMarkup =
           '<g ' + f + '>' +
           '<rect x="310" y="232" width="180" height="96" rx="22" fill="#A9C2B3" ' + s + ' />' +
           '<rect x="330" y="182" width="34" height="52" rx="8" fill="#D9A78B" ' + s + ' />' +
@@ -663,11 +1131,11 @@
           '<circle cx="352" cy="336" r="24" fill="#8C7B6D" ' + s + ' />' +
           '<circle cx="448" cy="336" r="24" fill="#8C7B6D" ' + s + ' />' +
           '</g>' +
-          renderFace(mood, 385, 276, idPrefix)
-        );
+          renderFace(mood, 385, 276, idPrefix);
+        break;
 
       case 'bus':
-        return (
+        bodyMarkup =
           '<g ' + f + '>' +
           '<rect x="296" y="218" width="208" height="112" rx="26" fill="#EED492" ' + s + ' />' +
           '<rect x="320" y="236" width="48" height="36" rx="8" fill="#E8F2F6" ' + s + ' />' +
@@ -676,31 +1144,31 @@
           '<circle cx="346" cy="336" r="22" fill="#8C7B6D" ' + s + ' />' +
           '<circle cx="454" cy="336" r="22" fill="#8C7B6D" ' + s + ' />' +
           '</g>' +
-          renderFace(mood, 400, 294, idPrefix)
-        );
+          renderFace(mood, 400, 294, idPrefix);
+        break;
 
       case 'car':
-        return (
+        bodyMarkup =
           '<g ' + f + '>' +
           '<path d="M332 256 Q356 206 400 206 Q444 206 468 256 Z" fill="#D9A394" ' + s + ' />' +
           '<rect x="304" y="254" width="192" height="72" rx="28" fill="#D9A394" ' + s + ' />' +
           '<circle cx="352" cy="332" r="22" fill="#8C7B6D" ' + s + ' />' +
           '<circle cx="448" cy="332" r="22" fill="#8C7B6D" ' + s + ' />' +
           '</g>' +
-          renderFace(mood, 400, 286, idPrefix)
-        );
+          renderFace(mood, 400, 286, idPrefix);
+        break;
 
       case 'star':
-        return (
+        bodyMarkup =
           '<g ' + f + '>' +
           '<polygon points="400,170 424,228 486,232 438,272 454,334 400,298 346,334 362,272 314,232 376,228" fill="#F4DF98" ' + s + ' />' +
           '</g>' +
-          renderFace(mood, 400, 258, idPrefix)
-        );
+          renderFace(mood, 400, 258, idPrefix);
+        break;
 
       case 'bear':
       default:
-        return (
+        bodyMarkup =
           '<g ' + f + '>' +
           '<circle cx="354" cy="184" r="20" fill="#CFAF92" ' + s + ' />' +
           '<circle cx="354" cy="184" r="10" fill="#E5CCB5" />' +
@@ -712,9 +1180,28 @@
           '<ellipse cx="400" cy="244" rx="20" ry="14" fill="#EDE0D1" />' +
           '<ellipse cx="400" cy="238" rx="7" ry="5" fill="' + INK + '" />' +
           '</g>' +
-          renderFace(mood, 400, 224, idPrefix)
-        );
+          renderFace(mood, 400, 224, idPrefix);
+        break;
     }
+
+    var furFilterStyle =
+      'filter: hue-rotate(' + variation.hue + 'deg) saturate(' + variation.sat + ') brightness(' + variation.bri + ');';
+    var bodyScaleTransform =
+      'translate(400, 275) scale(' + variation.sx + ', ' + variation.sy + ') translate(-400, -275)';
+    var poseClassAttr = poseMeta.cls ? ' class="' + poseMeta.cls + '"' : '';
+    var poseTransformAttr = poseMeta.transform ? ' transform="' + poseMeta.transform + '"' : '';
+
+    return (
+      '<g' + poseClassAttr + poseTransformAttr + ' data-pose="' + pose + '">' +
+      '  <g transform="' + bodyScaleTransform + '">' +
+      '    <g style="' + furFilterStyle + '">' +
+      bodyMarkup +
+      renderHeroLimbs(heroId, pose, idPrefix) +
+      '    </g>' +
+      renderHeroOutfit(heroId, bookNumber, text, category, idPrefix) +
+      '  </g>' +
+      '</g>'
+    );
   }
 
   /**
@@ -1476,7 +1963,13 @@
         '<ellipse cx="' + shadowCx + '" cy="' + shadowCy + '" rx="' + shadowRx + '" ry="20" fill="url(#' + idPrefix + '-ground-shadow)" opacity="' + shadowOpacity + '" />' +
         '<g' + contentFilterAttr + '>' +
         '  <g class="svg-hero-group" transform="' + heroTransform + '">' +
-        renderHeroShape(hero, mood, idPrefix) +
+        renderHeroShape(hero, mood, idPrefix, {
+          bookNumber: p.bookNumber || p.number || 1,
+          pageIndex: p.pageIndex || 0,
+          text: p.text || '',
+          category: p.category || '',
+          isCover: false
+        }) +
         '  </g>' +
         propMarkup +
         '</g>' +
@@ -1524,7 +2017,13 @@
         // 主角居中特寫（套用流派媒材濾鏡）
         '<g clip-path="url(#' + idPrefix + '-badge-clip)"' + contentFilterAttr + '>' +
         '  <g class="svg-hero-group" transform="translate(400, 272) scale(1.12) translate(-400, -260)">' +
-        renderHeroShape(heroId || 'bear', 'happy', idPrefix) +
+        renderHeroShape(heroId || 'bear', 'happy', idPrefix, {
+          bookNumber: b.number || b.bookNumber || 1,
+          pageIndex: 0,
+          text: b.title || '',
+          category: b.category || '',
+          isCover: true
+        }) +
         '  </g>' +
         '</g>' +
         // 角落對應分類小圖示與手繪點綴
