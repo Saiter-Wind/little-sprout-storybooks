@@ -682,6 +682,110 @@ button:focus-visible,
   }
 }
 
+/* 翻頁柔和淡入微移動 */
+.page-enter {
+  animation: pageFadeIn 0.35s ease-out both;
+}
+
+@keyframes pageFadeIn {
+  0% {
+    opacity: 0;
+    transform: translateY(6px) scale(0.99);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* 內文劇情特效層輕柔動畫 */
+.fx-float-up {
+  animation: fxFloatUp 4.2s ease-in-out infinite;
+}
+
+@keyframes fxFloatUp {
+  0% {
+    opacity: 0.25;
+    transform: translateY(10px) scale(0.95);
+  }
+  50% {
+    opacity: 0.85;
+    transform: translateY(-8px) scale(1.03);
+  }
+  100% {
+    opacity: 0.25;
+    transform: translateY(-20px) scale(0.98);
+  }
+}
+
+.fx-rain-fall {
+  animation: fxRainFall 2.8s linear infinite;
+}
+
+@keyframes fxRainFall {
+  0% {
+    opacity: 0.15;
+    transform: translate(0, -14px);
+  }
+  40% {
+    opacity: 0.65;
+  }
+  100% {
+    opacity: 0.1;
+    transform: translate(-6px, 24px);
+  }
+}
+
+.fx-sway-leaf {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: fxSwayLeaf 4.6s ease-in-out infinite;
+}
+
+@keyframes fxSwayLeaf {
+  0%, 100% {
+    transform: translate(0, 0) rotate(-4deg);
+  }
+  50% {
+    transform: translate(6px, 5px) rotate(5deg);
+  }
+}
+
+.fx-twinkle {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: fxTwinkle 3.4s ease-in-out infinite;
+}
+
+@keyframes fxTwinkle {
+  0%, 100% {
+    opacity: 0.35;
+    transform: scale(0.92);
+  }
+  50% {
+    opacity: 0.95;
+    transform: scale(1.08);
+  }
+}
+
+.fx-hop {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: fxHop 2.6s ease-in-out infinite;
+}
+
+@keyframes fxHop {
+  0%, 100% {
+    transform: translateY(0) scaleY(1);
+  }
+  45% {
+    transform: translateY(-7px) scaleY(1.02);
+  }
+  55% {
+    transform: translateY(-7px) scaleY(1.02);
+  }
+}
+
 /* =========================================================
    響應式設計（平板與手機）
    ========================================================= */

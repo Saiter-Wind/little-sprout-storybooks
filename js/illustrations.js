@@ -50,9 +50,9 @@
   }
 
   /**
-   * 繪製 16 種寫實童趣水彩場景背景
+   * 繪製 16 種寫實童趣水彩場景背景（支援自訂 bg 底色融入）
    */
-  function renderSceneBackground(scene, idPrefix) {
+  function renderSceneBackground(scene, idPrefix, customBg) {
     var skyTop = '#E8F1F5';
     var skyBot = '#FAF6EE';
     var groundColor = '#DCE7D5';
@@ -289,17 +289,31 @@
         break;
     }
 
+    var customBgLayer = '';
+    if (customBg && typeof customBg === 'string') {
+      customBgLayer =
+        '<defs>' +
+        '  <linearGradient id="' + idPrefix + '-custom-bg" x1="0%" y1="0%" x2="100%" y2="100%">' +
+        '    <stop offset="0%" stop-color="' + customBg + '" stop-opacity="0.46" />' +
+        '    <stop offset="65%" stop-color="' + customBg + '" stop-opacity="0.22" />' +
+        '    <stop offset="100%" stop-color="' + skyBot + '" stop-opacity="0.08" />' +
+        '  </linearGradient>' +
+        '</defs>' +
+        '<rect x="0" y="0" width="800" height="450" fill="url(#' + idPrefix + '-custom-bg)" />' +
+        '<circle cx="400" cy="180" r="220" fill="' + customBg + '" opacity="0.18" filter="url(#' + idPrefix + '-wc-wash)" />';
+    }
+
     return (
       '<rect x="0" y="0" width="800" height="450" fill="' + skyBot + '" />' +
       '<rect x="0" y="0" width="800" height="310" fill="' + skyTop + '" opacity="0.72" />' +
+      customBgLayer +
       // 水彩柔和暈染雲團
       '<circle cx="140" cy="140" r="120" fill="' + skyBot + '" opacity="0.45" filter="url(#' + idPrefix + '-wc-wash)" />' +
       '<circle cx="670" cy="160" r="130" fill="' + skyBot + '" opacity="0.4" filter="url(#' + idPrefix + '-wc-wash)" />' +
       // 柔和丘陵地面
       '<path d="M0 312 Q240 292 460 312 T800 308 L800 450 L0 450 Z" fill="' + groundColor + '" filter="url(#' + idPrefix + '-wc-brush)" />' +
       '<path d="M0 355 Q300 340 560 358 T800 350 L800 450 L0 450 Z" fill="' + groundAccent + '" opacity="0.48" />' +
-      extra +
-      '<ellipse cx="400" cy="368" rx="115" ry="22" fill="url(#' + idPrefix + '-ground-shadow)" />'
+      extra
     );
   }
 
@@ -766,29 +780,331 @@
     return '<g class="svg-prop-float" filter="url(#' + idPrefix + '-wc-brush)">' + inner + '</g>';
   }
 
+  /**
+   * 依內文關鍵字動態繪製專屬劇情特效層
+   */
+  function renderStoryEffects(text, idPrefix) {
+    if (!text || typeof text !== 'string') return '';
+    var layers = '';
+
+    // 1. 雨天與水窪特效
+    if (/雨|滴答|傘|水窪/.test(text)) {
+      layers +=
+        '<g class="story-fx-rain" opacity="0.72">' +
+        '  <g stroke="#8FB0C2" stroke-width="2.2" stroke-linecap="round">' +
+        '    <line x1="95" y1="65" x2="82" y2="102" />' +
+        '    <line x1="175" y1="45" x2="162" y2="82" />' +
+        '    <line x1="285" y1="75" x2="272" y2="112" />' +
+        '    <line x1="430" y1="55" x2="417" y2="92" />' +
+        '    <line x1="560" y1="70" x2="547" y2="107" />' +
+        '    <line x1="690" y1="50" x2="677" y2="87" />' +
+        '    <line x1="130" y1="150" x2="118" y2="184" />' +
+        '    <line x1="640" y1="145" x2="628" y2="179" />' +
+        '  </g>' +
+        '  <ellipse cx="180" cy="405" rx="58" ry="11" fill="#A9C6D4" opacity="0.55" />' +
+        '  <ellipse cx="180" cy="405" rx="34" ry="6" fill="none" stroke="#FFFDF8" stroke-width="1.6" opacity="0.8" />' +
+        '  <ellipse cx="625" cy="412" rx="48" ry="9" fill="#A9C6D4" opacity="0.5" />' +
+        '  <ellipse cx="625" cy="412" rx="24" ry="4.5" fill="none" stroke="#FFFDF8" stroke-width="1.5" opacity="0.75" />' +
+        '</g>';
+    }
+
+    // 2. 泡泡與洗澡刷牙特效（帶緩慢上升動畫）
+    if (/泡泡|洗|澡|刷牙/.test(text)) {
+      layers +=
+        '<g class="story-fx-bubbles">' +
+        '  <g opacity="0.78">' +
+        '    <animateTransform attributeName="transform" type="translate" values="0,8; 0,-14; 0,8" dur="4.6s" repeatCount="indefinite" />' +
+        '    <circle cx="115" cy="180" r="24" fill="#E3F2F8" fill-opacity="0.55" stroke="#A8CEDE" stroke-width="2" />' +
+        '    <circle cx="107" cy="171" r="5" fill="#FFFFFF" opacity="0.85" />' +
+        '    <circle cx="155" cy="128" r="14" fill="#F5E6F2" fill-opacity="0.55" stroke="#CFAEC8" stroke-width="1.6" />' +
+        '    <circle cx="670" cy="165" r="28" fill="#E3F2F8" fill-opacity="0.55" stroke="#A8CEDE" stroke-width="2" />' +
+        '    <circle cx="660" cy="154" r="6" fill="#FFFFFF" opacity="0.85" />' +
+        '    <circle cx="625" cy="115" r="16" fill="#E8F4EC" fill-opacity="0.55" stroke="#A9CEB6" stroke-width="1.6" />' +
+        '    <circle cx="715" cy="235" r="12" fill="#FFF2E2" fill-opacity="0.6" stroke="#DEC0A2" stroke-width="1.5" />' +
+        '    <circle cx="88" cy="255" r="11" fill="#E3F2F8" fill-opacity="0.6" stroke="#A8CEDE" stroke-width="1.5" />' +
+        '  </g>' +
+        '</g>';
+    }
+
+    // 3. 晚安睡眠與夢境星光特效
+    if (/睡|晚安|被|夢|月亮|星/.test(text)) {
+      layers +=
+        '<g class="story-fx-sleep">' +
+        '  <circle cx="690" cy="86" r="58" fill="url(#' + idPrefix + '-sun-glow)" opacity="0.65" />' +
+        '  <path d="M695 54 A28 28 0 1 0 718 98 A22 22 0 1 1 695 54 Z" fill="#F4DF9B" stroke="' + INK_SOFT + '" stroke-width="1.8" />' +
+        '  <g fill="#F3DC92" opacity="0.88">' +
+        '    <circle cx="120" cy="82" r="3.5" /><circle cx="185" cy="58" r="2.5" />' +
+        '    <circle cx="290" cy="70" r="3" /><circle cx="525" cy="64" r="3.2" />' +
+        '    <circle cx="605" cy="95" r="2.6" />' +
+        '    <polygon points="150,104 153,111 160,112 155,117 156,124 150,120 144,124 145,117 140,112 147,111" />' +
+        '    <polygon points="575,54 577,60 583,61 578,65 580,71 575,67 570,71 572,65 567,61 573,60" />' +
+        '  </g>' +
+        // 溫馨拼布小被子邊角
+        '  <path d="M0 405 Q110 382 225 412 L225 450 L0 450 Z" fill="#E8D2C5" stroke="' + INK_SOFT + '" stroke-width="2" opacity="0.88" />' +
+        '  <path d="M22 422 L75 415 L75 446 L22 446 Z" fill="#D5DFCE" opacity="0.7" />' +
+        '  <path d="M90 415 L145 418 L145 446 L90 446 Z" fill="#D9E2EC" opacity="0.7" />' +
+        '</g>';
+    }
+
+    // 4. 美食與餐桌熱氣特效
+    if (/吃|飯|湯|蘋果|麵包|點心|菜/.test(text)) {
+      layers +=
+        '<g class="story-fx-food">' +
+        '  <path d="M520 392 Q645 376 775 394 L775 450 L520 450 Z" fill="#D4B596" stroke="' + INK_SOFT + '" stroke-width="2.2" />' +
+        '  <ellipse cx="655" cy="396" rx="46" ry="12" fill="#FFFDF8" stroke="' + INK_SOFT + '" stroke-width="2" />' +
+        '  <path d="M625 392 Q655 365 685 392 Z" fill="#E9C79B" stroke="' + INK_SOFT + '" stroke-width="1.8" />' +
+        // 柔和熱氣弧線
+        '  <g fill="none" stroke="#FFFDF8" stroke-width="2.6" stroke-linecap="round" opacity="0.78">' +
+        '    <path d="M640 364 Q634 350 642 338" />' +
+        '    <path d="M656 360 Q662 345 654 332" />' +
+        '    <path d="M672 365 Q666 352 674 340" />' +
+        '  </g>' +
+        '</g>';
+    }
+
+    // 5. 跳躍運動與動感弧線特效
+    if (/跳|跑|操|平衡|動/.test(text)) {
+      layers +=
+        '<g class="story-fx-motion" opacity="0.82">' +
+        '  <path d="M90 315 Q130 265 180 285" fill="none" stroke="#D9A78B" stroke-width="2.8" stroke-dasharray="6 6" stroke-linecap="round" />' +
+        '  <path d="M620 275 Q670 235 720 265" fill="none" stroke="#9EB89B" stroke-width="2.8" stroke-dasharray="6 6" stroke-linecap="round" />' +
+        '  <polygon points="122,250 126,260 136,261 128,268 130,278 122,272 114,278 116,268 108,261 118,260" fill="#F2D78B" />' +
+        '  <polygon points="688,220 691,228 699,229 693,234 695,242 688,237 681,242 683,234 677,229 685,228" fill="#E8B0A4" />' +
+        '</g>';
+    }
+
+    // 6. 唱歌音樂與音符特效
+    if (/唱|歌|拍|鼓|鈴|音樂/.test(text)) {
+      layers +=
+        '<g class="story-fx-music" opacity="0.86">' +
+        '  <g transform="translate(115, 118)">' +
+        '    <circle cx="0" cy="24" r="7.5" fill="#E5A99B" stroke="' + INK_SOFT + '" stroke-width="1.6" />' +
+        '    <path d="M7 24 L7 0 L24 -5 L24 19" fill="none" stroke="' + INK_SOFT + '" stroke-width="2.4" stroke-linecap="round" />' +
+        '    <circle cx="17" cy="19" r="7.5" fill="#B5C9DC" stroke="' + INK_SOFT + '" stroke-width="1.6" />' +
+        '  </g>' +
+        '  <g transform="translate(650, 108) rotate(8)">' +
+        '    <circle cx="0" cy="20" r="6.5" fill="#EED492" stroke="' + INK_SOFT + '" stroke-width="1.6" />' +
+        '    <path d="M6 20 L6 -4 Q18 -2 20 8" fill="none" stroke="' + INK_SOFT + '" stroke-width="2.4" stroke-linecap="round" />' +
+        '  </g>' +
+        '</g>';
+    }
+
+    // 7. 形狀與顏色認知特效
+    if (/圓形|方形|三角形|紅|黃|藍|綠|紫|橘/.test(text)) {
+      layers +=
+        '<g class="story-fx-shapes" opacity="0.72">' +
+        '  <circle cx="96" cy="118" r="18" fill="#E8A99D" filter="url(#' + idPrefix + '-wc-brush)" />' +
+        '  <rect x="678" y="96" width="32" height="32" rx="6" fill="#B6CEE0" transform="rotate(12 694 112)" filter="url(#' + idPrefix + '-wc-brush)" />' +
+        '  <polygon points="712,175 734,210 690,210" fill="#F0D896" filter="url(#' + idPrefix + '-wc-brush)" />' +
+        '  <circle cx="128" cy="162" r="10" fill="#C7DFB9" />' +
+        '  <circle cx="655" cy="156" r="9" fill="#D8C2DF" />' +
+        '</g>';
+    }
+
+    // 8. 花草樹木與季節風特效
+    if (/花|葉|樹|風|春|夏|秋|冬/.test(text)) {
+      layers +=
+        '<g class="story-fx-nature" opacity="0.82">' +
+        // 飄落花瓣與金黃落葉
+        '  <ellipse cx="145" cy="135" rx="9" ry="5" fill="#EBB8B0" transform="rotate(-24 145 135)" />' +
+        '  <ellipse cx="245" cy="95" rx="8" ry="4.5" fill="#E6C588" transform="rotate(18 245 95)" />' +
+        '  <ellipse cx="615" cy="128" rx="9" ry="5" fill="#A9C49E" transform="rotate(-15 615 128)" />' +
+        '  <ellipse cx="695" cy="182" rx="8" ry="4.5" fill="#EBB8B0" transform="rotate(28 695 182)" />' +
+        // 手繪前景草叢
+        '  <path d="M18 450 Q26 408 42 420 Q52 396 66 422 Q78 405 92 450 Z" fill="#AEC69F" opacity="0.85" />' +
+        '  <path d="M708 450 Q722 406 736 420 Q748 394 762 422 Q774 408 788 450 Z" fill="#AEC69F" opacity="0.85" />' +
+        '</g>';
+    }
+
+    return layers;
+  }
+
+  /**
+   * 依分鏡構圖 (0~4) 繪製專屬前景與空間裝飾
+   */
+  function renderLayoutDecor(layoutIdx, idPrefix) {
+    switch (layoutIdx) {
+      case 0:
+        // 開場中景：右側焦點水彩光暈與互動引導點點
+        return (
+          '<circle cx="520" cy="272" r="78" fill="#FFFDF8" opacity="0.45" filter="url(#' + idPrefix + '-wc-wash)" />' +
+          '<path d="M318 258 Q400 238 452 256" fill="none" stroke="' + INK_SOFT + '" stroke-width="2" stroke-dasharray="4 7" opacity="0.45" />'
+        );
+      case 1:
+        // 行進探索：左側豐富前景小丘與草叢
+        return (
+          '<path d="M0 375 Q145 338 295 385 L295 450 L0 450 Z" fill="#C4D8B6" opacity="0.58" filter="url(#' + idPrefix + '-wc-brush)" />' +
+          '<circle cx="95" cy="378" r="14" fill="#EBB8B0" opacity="0.7" />' +
+          '<circle cx="95" cy="378" r="5" fill="#F2D88F" opacity="0.85" />'
+        );
+      case 2:
+        // 溫馨特寫：柔焦水彩光暈襯底
+        return (
+          '<circle cx="400" cy="260" r="175" fill="#FFFDF8" opacity="0.52" filter="url(#' + idPrefix + '-wc-wash)" />' +
+          '<circle cx="400" cy="260" r="150" fill="none" stroke="#E5D5C3" stroke-width="2" stroke-dasharray="8 8" opacity="0.55" />'
+        );
+      case 3:
+        // 開闊繪本遠景：上方大片遠山、雲朵與飛鳥
+        return (
+          '<path d="M0 295 Q160 215 340 278 T660 250 T800 285 L800 325 L0 325 Z" fill="#C6D6C8" opacity="0.5" filter="url(#' + idPrefix + '-wc-brush)" />' +
+          '<g class="svg-cloud-slow" opacity="0.88">' +
+          '  <ellipse cx="320" cy="76" rx="52" ry="20" fill="#FFFDF8" />' +
+          '  <ellipse cx="354" cy="68" rx="34" ry="18" fill="#FFFDF8" />' +
+          '</g>' +
+          '<path d="M475 110 Q484 102 493 110 Q502 102 511 110" fill="none" stroke="' + INK_SOFT + '" stroke-width="2" stroke-linecap="round" opacity="0.65" />' +
+          '<path d="M525 132 Q532 126 539 132 Q546 126 553 132" fill="none" stroke="' + INK_SOFT + '" stroke-width="1.8" stroke-linecap="round" opacity="0.55" />'
+        );
+      case 4:
+      default:
+        // 活潑對角構圖：周圍水彩點點與手繪小星
+        return (
+          '<g opacity="0.68">' +
+          '  <circle cx="155" cy="140" r="10" fill="#E8B8AC" />' +
+          '  <circle cx="185" cy="112" r="6" fill="#F2D88F" />' +
+          '  <circle cx="635" cy="315" r="11" fill="#B9D0DE" />' +
+          '  <circle cx="670" cy="285" r="7" fill="#C5DAB8" />' +
+          '  <circle cx="205" cy="365" r="8" fill="#DFC5E0" />' +
+          '</g>'
+        );
+    }
+  }
+
+  /**
+   * 依書籍分類繪製封面徽章角落小圖示
+   */
+  function renderCategoryCornerBadge(category) {
+    var cat = String(category || '');
+    if (/生活|習慣|habit/i.test(cat)) {
+      // 生活習慣 = 泡泡星
+      return (
+        '<g transform="translate(510, 146)">' +
+        '  <circle cx="0" cy="0" r="16" fill="#E2F1F7" stroke="#9FC3D4" stroke-width="2" />' +
+        '  <circle cx="-5" cy="-5" r="4" fill="#FFFFFF" />' +
+        '  <polygon points="18,-14 21,-7 28,-6 23,-1 24,6 18,2 12,6 13,-1 8,-6 15,-7" fill="#F3DC92" stroke="' + INK_SOFT + '" stroke-width="1.2" />' +
+        '</g>'
+      );
+    }
+    if (/情緒|情感|emotion/i.test(cat)) {
+      // 情緒 = 小愛心
+      return (
+        '<g transform="translate(512, 148)">' +
+        '  <path d="M0 14 C-18 2 -18 -14 -7 -14 C-2 -14 0 -9 0 -9 C0 -9 2 -14 7 -14 C18 -14 18 2 0 14 Z" fill="#E8A49C" stroke="' + INK_SOFT + '" stroke-width="1.8" />' +
+        '  <circle cx="-5" cy="-6" r="2.5" fill="#FFFDF8" opacity="0.8" />' +
+        '</g>'
+      );
+    }
+    if (/認知|交通|車|cognitive|transport/i.test(cat)) {
+      // 認知交通 = 小旗子
+      return (
+        '<g transform="translate(508, 134)">' +
+        '  <line x1="0" y1="0" x2="0" y2="32" stroke="' + INK + '" stroke-width="2.6" stroke-linecap="round" />' +
+        '  <polygon points="2,2 28,11 2,20" fill="#E8B878" stroke="' + INK_SOFT + '" stroke-width="1.6" />' +
+        '</g>'
+      );
+    }
+    if (/自然|動物|nature|animal/i.test(cat)) {
+      // 自然動物 = 小樹葉
+      return (
+        '<g transform="translate(512, 148)">' +
+        '  <path d="M-12 10 Q-12 -12 12 -12 Q12 10 -12 10 Z" fill="#A5C29B" stroke="' + INK_SOFT + '" stroke-width="1.8" />' +
+        '  <line x1="-10" y1="8" x2="8" y2="-8" stroke="' + INK_SOFT + '" stroke-width="1.6" />' +
+        '</g>'
+      );
+    }
+    // 預設小星星
+    return (
+      '<g transform="translate(512, 146)">' +
+      '  <polygon points="0,-14 4,-4 15,-3 7,4 9,15 0,9 -9,15 -7,4 -15,-3 -4,-4" fill="#F3DC92" stroke="' + INK_SOFT + '" stroke-width="1.5" />' +
+      '</g>'
+    );
+  }
+
   var uidCounter = 0;
 
   var StoryIllustrations = {
     /**
-     * 渲染完整互動水彩插畫場景
-     * @param {Object} page - { hero, scene, prop, mood }
+     * 渲染完整互動水彩插畫場景（支援 5 種繪本分鏡構圖、自訂底色與劇情特效層）
+     * @param {Object} sceneData - { hero, scene, prop, mood, bg, pageIndex, totalPages, text, category, style }
      */
-    renderScene: function (page) {
-      var p = page || {};
+    renderScene: function (sceneData) {
+      var p = sceneData || {};
       var idPrefix = 'sc' + (++uidCounter);
       var scene = p.scene || 'meadow';
       var hero = p.hero || 'bear';
       var mood = p.mood || 'happy';
       var prop = p.prop || 'none';
+      var layoutIdx = Math.abs(parseInt(p.pageIndex, 10) || 0) % 5;
+
+      // 依 5 種分鏡決定主角、道具與陰影位置
+      var heroTransform = '';
+      var propTransform = '';
+      var shadowCx = 400;
+      var shadowCy = 368;
+      var shadowRx = 110;
+      var shadowOpacity = 1;
+
+      switch (layoutIdx) {
+        case 0:
+          // 開場中景：主角左側，放大道具在右側
+          heroTransform = 'translate(220, 276) scale(0.96) translate(-400, -265)';
+          propTransform = 'translate(520, 272) scale(1.26) translate(-564, -275)';
+          shadowCx = 220;
+          shadowCy = 374;
+          shadowRx = 104;
+          break;
+        case 1:
+          // 行進探索：主角右側面向左，道具與風景在左側
+          heroTransform = 'translate(545, 276) scale(-0.96, 0.96) translate(-400, -265)';
+          propTransform = 'translate(225, 278) scale(1.16) translate(-564, -275)';
+          shadowCx = 545;
+          shadowCy = 374;
+          shadowRx = 104;
+          break;
+        case 2:
+          // 溫馨特寫：主角放大 1.25 倍居中偏下
+          heroTransform = 'translate(385, 296) scale(1.25) translate(-400, -265)';
+          propTransform = 'translate(572, 252) scale(1.12) translate(-564, -275)';
+          shadowCx = 385;
+          shadowCy = 412;
+          shadowRx = 132;
+          break;
+        case 3:
+          // 開闊繪本遠景：主角縮小 0.78 倍漫步下方
+          heroTransform = 'translate(305, 324) scale(0.78) translate(-400, -265)';
+          propTransform = 'translate(485, 326) scale(0.84) translate(-564, -275)';
+          shadowCx = 305;
+          shadowCy = 398;
+          shadowRx = 82;
+          break;
+        case 4:
+        default:
+          // 活潑對角構圖：主角中央偏左輕躍傾斜
+          heroTransform = 'translate(335, 250) rotate(-6) scale(0.98) translate(-400, -265)';
+          propTransform = 'translate(565, 212) rotate(8) scale(1.14) translate(-564, -275)';
+          shadowCx = 335;
+          shadowCy = 378;
+          shadowRx = 95;
+          shadowOpacity = 0.72;
+          break;
+      }
+
+      var propMarkup = prop && prop !== 'none'
+        ? '<g transform="' + propTransform + '">' + renderProp(prop, idPrefix) + '</g>'
+        : '';
 
       return (
         '<svg viewBox="0 0 800 450" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="故事水彩插畫">' +
         buildDefs(idPrefix) +
-        renderSceneBackground(scene, idPrefix) +
-        '<g class="svg-hero-group">' +
+        renderSceneBackground(scene, idPrefix, p.bg) +
+        renderLayoutDecor(layoutIdx, idPrefix) +
+        '<ellipse cx="' + shadowCx + '" cy="' + shadowCy + '" rx="' + shadowRx + '" ry="20" fill="url(#' + idPrefix + '-ground-shadow)" opacity="' + shadowOpacity + '" />' +
+        '<g class="svg-hero-group" transform="' + heroTransform + '">' +
         renderHeroShape(hero, mood, idPrefix) +
         '</g>' +
-        renderProp(prop, idPrefix) +
+        propMarkup +
+        renderStoryEffects(p.text, idPrefix) +
+        // 手繪繪本內頁柔和畫框
+        '<rect x="14" y="14" width="772" height="422" rx="18" fill="none" stroke="' + INK_SOFT + '" stroke-width="1.6" stroke-opacity="0.28" pointer-events="none" />' +
         // 溫潤水彩紙張微顆粒覆蓋層
         '<rect x="0" y="0" width="800" height="450" fill="#FFFDF8" filter="url(#' + idPrefix + '-paper-grain)" pointer-events="none" />' +
         '</svg>'
@@ -796,17 +1112,49 @@
     },
 
     /**
-     * 渲染書架封面用的主角水彩縮圖
+     * 渲染書架封面用的精裝繪本立體圓形水彩徽章
      * @param {string} heroId
+     * @param {Object} [book] - 可選書籍資訊 { category, bg, title }
      */
-    renderCoverHero: function (heroId) {
+    renderCoverHero: function (heroId, book) {
       var idPrefix = 'cv' + (++uidCounter);
+      var b = book || {};
+      var badgeBg = b.bg || '#EFE7DA';
+
       return (
-        '<svg viewBox="260 130 280 250" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
+        '<svg viewBox="220 100 360 320" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
         buildDefs(idPrefix) +
-        '<g class="svg-hero-group">' +
-        renderHeroShape(heroId || 'bear', 'happy', idPrefix) +
+        '<defs>' +
+        '  <clipPath id="' + idPrefix + '-badge-clip">' +
+        '    <circle cx="400" cy="262" r="126" />' +
+        '  </clipPath>' +
+        '</defs>' +
+        // 底層雙層水彩暈染圓底
+        '<circle cx="400" cy="264" r="144" fill="' + badgeBg + '" opacity="0.45" filter="url(#' + idPrefix + '-wc-wash)" />' +
+        '<circle cx="400" cy="262" r="128" fill="#FFFDF8" stroke="' + INK_SOFT + '" stroke-width="2.2" filter="url(#' + idPrefix + '-wc-brush)" />' +
+        '<circle cx="400" cy="262" r="120" fill="' + badgeBg + '" opacity="0.32" />' +
+        // 手繪虛線圓環裝飾
+        '<circle cx="400" cy="262" r="136" fill="none" stroke="' + INK_SOFT + '" stroke-width="1.6" stroke-dasharray="5 7" opacity="0.58" />' +
+        // 下方手繪花葉小花環裝飾
+        '<g opacity="0.88">' +
+        '  <path d="M312 356 Q356 388 400 390 Q444 388 488 356" fill="none" stroke="#8FA986" stroke-width="2.5" stroke-linecap="round" />' +
+        '  <ellipse cx="332" cy="368" rx="10" ry="5" fill="#A5C09B" transform="rotate(24 332 368)" />' +
+        '  <ellipse cx="364" cy="382" rx="10" ry="5" fill="#B5CCA8" transform="rotate(10 364 382)" />' +
+        '  <ellipse cx="436" cy="382" rx="10" ry="5" fill="#B5CCA8" transform="rotate(-10 436 382)" />' +
+        '  <ellipse cx="468" cy="368" rx="10" ry="5" fill="#A5C09B" transform="rotate(-24 468 368)" />' +
+        '  <circle cx="400" cy="390" r="7" fill="#EBB8B0" />' +
+        '  <circle cx="400" cy="390" r="2.8" fill="#F3DC92" />' +
         '</g>' +
+        // 主角居中特寫（較大比例）
+        '<g clip-path="url(#' + idPrefix + '-badge-clip)">' +
+        '  <g class="svg-hero-group" transform="translate(400, 272) scale(1.12) translate(-400, -260)">' +
+        renderHeroShape(heroId || 'bear', 'happy', idPrefix) +
+        '  </g>' +
+        '</g>' +
+        // 角落對應分類小圖示與手繪點綴
+        renderCategoryCornerBadge(b.category) +
+        '<circle cx="286" cy="156" r="5" fill="#F2D88F" opacity="0.8" />' +
+        '<circle cx="272" cy="174" r="3.5" fill="#E8B0A4" opacity="0.75" />' +
         '</svg>'
       );
     }

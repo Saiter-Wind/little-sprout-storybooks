@@ -130,7 +130,7 @@
         var titlePairs = book.titleZhuyin || book.titleRuby;
         var titleHtml = titlePairs ? renderRubyPairs(titlePairs) : escapeHtml(book.title || '');
         var heroSvg = global.StoryIllustrations
-          ? global.StoryIllustrations.renderCoverHero(book.hero)
+          ? global.StoryIllustrations.renderCoverHero(book.hero, book)
           : '';
 
         var statusText = prog.finished
@@ -228,10 +228,19 @@
       hero: page.hero || book.hero || 'bear',
       scene: page.scene || 'meadow',
       prop: page.prop || 'none',
-      mood: page.mood || 'happy'
+      mood: page.mood || 'happy',
+      bg: page.bg || '',
+      pageIndex: idx,
+      totalPages: total,
+      text: getPagePlainText(page),
+      category: book.category || '',
+      style: book.style || ''
     };
     if (global.StoryIllustrations) {
       els.illustrationStage.innerHTML = global.StoryIllustrations.renderScene(sceneData);
+      els.illustrationStage.classList.remove('page-enter');
+      void els.illustrationStage.offsetWidth;
+      els.illustrationStage.classList.add('page-enter');
     }
 
     // 渲染大字注音文字
